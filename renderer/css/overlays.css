@@ -1,0 +1,3935 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+}
+
+/* Dialogs ---------------------------------------------------------------- */
+.dialog-overlay {
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transition: opacity var(--popup-out);
+}
+
+/* A dialog shows and hides with the PS5's popup presets (0.5 s and 0.2 s,
+   each after the press's 0.1 s). */
+.dialog-overlay.open {
+  opacity: 1;
+  transition: opacity var(--popup-in);
+}
+
+.dialog {
+  width: 84rem;
+  max-width: 92vw;
+  max-height: 90vh;
+  padding: 4.4rem 4.8rem 3.6rem;
+  border-radius: 2.2rem;
+  background: var(--menu);
+  box-shadow: 0 3rem 9rem rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transform: scale(0.95) translateY(2rem);
+  transition: transform var(--popup-out);
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-overlay.open .dialog {
+  transform: none;
+  transition: transform var(--popup-in);
+}
+
+.dlg-title {
+  font-size: 3.4rem;
+  font-weight: 400;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.dlg-msg {
+  margin-top: 2rem;
+  font-size: 2.3rem;
+  line-height: 1.55;
+  color: var(--text-2);
+  word-break: break-word;
+}
+
+.dlg-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.6rem;
+  margin-top: 4.4rem;
+}
+
+.dlg-btn {
+  min-width: 20rem;
+  height: 6.4rem;
+  padding: 0 3.2rem;
+  border-radius: 3.2rem;
+  font-size: 2.4rem;
+  background: rgb(var(--accent) / 0.06);
+  transition: background 0.2s, color 0.06s steps(1, end), transform 0.25s var(--ease-out), box-shadow 0.2s;
+}
+
+.dlg-btn.focused,
+.dlg-btn.danger.focused {
+  background: rgb(var(--fill));
+  color: #141414;
+  transform: scale(1.04);
+  box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.35);
+}
+
+.dlg-hints {
+  margin-top: 3.4rem;
+  justify-content: flex-end;
+}
+
+/* Slider */
+.slider-dialog {
+  width: 72rem;
+}
+
+.slider-val {
+  margin-top: 3rem;
+  font-size: 6rem;
+  font-weight: 300;
+  text-align: center;
+}
+
+.slider-wrap {
+  margin: 3.4rem 0.6rem 0;
+}
+
+.slider-wrap .ps-slider {
+  --knob: 2.2rem;
+  --ks: 1;
+}
+
+.slider-wrap .pss-knob {
+  background: #fff;
+}
+
+.slider-wrap .pss-track {
+  height: 0.5rem;
+}
+
+.arrows {
+  display: inline-flex;
+}
+
+.arrows svg {
+  width: 1.6rem !important;
+  height: 1.6rem !important;
+}
+
+/* Match picker */
+.match-dialog {
+  width: 100rem;
+  height: 84vh;
+}
+
+.match-term {
+  margin-top: 2.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 2.2rem;
+  color: var(--text-2);
+}
+
+.match-term svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.match-list {
+  margin-top: 1.6rem;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.4rem;
+}
+
+.match-row {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  min-height: 7.6rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 1.2rem;
+  text-align: left;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.match-row img {
+  width: 16rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.match-row.focused {
+  box-shadow: inset 0 0 0 0.2rem #fff;
+}
+
+.mr-name {
+  flex: 1;
+  font-size: 2.4rem;
+}
+
+.mr-id {
+  font-size: 1.8rem;
+  color: var(--text-3);
+}
+
+.mr-cur,
+.mr-ic {
+  font-size: 2.6rem;
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+}
+
+.mr-ic {
+  width: 16rem;
+}
+
+/* Theme music videos: a note instead of a picture, channel and length beneath the title */
+.theme-dialog .match-row {
+  flex-shrink: 0; /* long titles take two lines instead of running into the next row */
+}
+
+.theme-dialog .mr-ic {
+  width: 6rem;
+}
+
+.mr-sub {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.8rem;
+  color: var(--text-3);
+}
+
+.match-loading {
+  display: grid;
+  place-items: center;
+  padding: 6rem;
+}
+
+.match-empty {
+  padding: 2rem;
+  font-size: 2.2rem;
+  color: var(--text-3);
+}
+
+/* Info */
+.info-dialog {
+  width: 110rem;
+}
+
+.info-body {
+  margin-top: 2.4rem;
+  overflow-y: auto;
+  font-size: 2.3rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* Toasts -----------------------------------------------------------------
+   The PS5's notification pop-ups (its notification overlay, NPXS40011:
+   LAYOUT_VALUES module 9, the card 2467, the stack 2518, the motion 2468,
+   the layouts 444/500, the PS button mark 502, the icon types 1134).
+   The stack: 2.93rem from the top and 3.26rem from the right (measured from
+   a PS5 video), the newest on top, each lined up on the right.
+   The card: the light mat, corners 1.6rem, as wide as its text needs
+   (8rem to 65.2rem), 2.4rem in from both sides.
+   Two layouts (ui/toast.js picks one):
+   - A: the message (Normal, white, lines 4.2rem, up to 3), 1.6rem from the
+     top, a grey line under it (XSmall at 70%, lines 3.4rem, 0.4rem below,
+     1-2 lines); the icon 2.4rem from the top and bottom, 1.6rem when the
+     message is one line alone;
+   - B: the grey line first (1 line), the message under it (up to 2); the
+     icon 2.4rem from the top and bottom.
+   1.6rem under the text; 2rem between the icon and the text; icons on top.
+   In: from 2rem to the right while fading in, 0.3 s after 0.06 s; out: a
+   0.3 s fade; both on Breeze. Its slot grows over 0.36 s as it comes, and
+   closes over 0.36 s 0.2 s after it starts to go, so the others glide. */
+#toasts {
+  position: fixed;
+  top: calc(var(--chrome) + 2.93rem);
+  right: 3.26rem;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  transition: transform 0.36s var(--ease);
+}
+
+/* On Home, while its top row shows, the PS5 moves its pop-ups 9rem down,
+   under the clock, so they don't cover it (NPXS40011's "non-disruptive
+   position": Home active and at its top row; 90 px, 0.36 s Smooth Breeze).
+   (body.home-top: set by home.js. As body:has(...) it made Chromium restyle
+   everything any :has() rule styles, on every element added anywhere.) */
+body.home-top #toasts {
+  transform: translateY(9rem);
+}
+
+/* (Its card's margin inside it, so the slot's size takes in the gap.) */
+.toast-slot {
+  display: flow-root;
+}
+
+.toast-slot > * {
+  margin-bottom: 1.4rem;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: fit-content;
+  min-width: 8rem;
+  max-width: 65.2rem;
+  min-height: 7.4rem;
+  padding: 0 2.4rem;
+  border-radius: 1.6rem;
+  background: var(--light-mat);
+  box-shadow: 0 1.2rem 3.6rem rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(2rem);
+  transition: opacity 0.3s var(--ps5-breeze) 0.06s, transform 0.3s var(--ps5-breeze) 0.06s;
+}
+
+.toast.in {
+  opacity: 1;
+  transform: none;
+}
+
+.toast.out {
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.3s var(--ps5-breeze);
+}
+
+/* The picture: 6.4rem, on top. */
+.toast-icon {
+  position: relative;
+  flex: none;
+  width: 6.4rem;
+  height: 6.4rem;
+  margin: 2.4rem 2rem 2.4rem 0;
+  display: grid;
+  place-items: center;
+}
+
+.toast.one .toast-icon {
+  margin-top: 1.6rem;
+  margin-bottom: 1.6rem;
+}
+
+/* A glyph, plain: the PS5's drawn in its 6.4rem box (its icons here are
+   cropped to 49.2 of their 64 units), ours about as big. */
+.toast-icon.ti-glyph {
+  font-size: 4.8rem;
+}
+
+.toast-icon.ti-glyph > svg.ps5 {
+  font-size: 4.92rem;
+}
+
+/* A picture (Url): on a faint base; a person's round; a capture's wide
+   (11.4rem) and whole. */
+.toast-icon.ti-url {
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.toast-icon.ti-url img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.toast-icon.ti-url.ti-circle {
+  border-radius: 50%;
+}
+
+.toast-icon.ti-url.ti-landscape {
+  width: 11.4rem;
+}
+
+.toast-icon.ti-url.ti-landscape img {
+  object-fit: contain;
+}
+
+/* A game's (AssociatedTitle): its art on a faint square, the game glyph at
+   70% under it while it loads. */
+.toast-icon.ti-title {
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  font-size: 3.2rem;
+}
+
+.toast-icon.ti-title > svg {
+  opacity: 0.7;
+}
+
+.toast-icon.ti-title > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spin-ic svg {
+  animation: spin 1.4s linear infinite;
+}
+
+.toast-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 0;
+}
+
+.toast-text > * + * {
+  margin-top: 0.4rem;
+}
+
+.toast-msg,
+.toast-sub {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.toast-msg {
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 4.2rem;
+  color: #fff;
+  -webkit-line-clamp: 3;
+}
+
+.toast-sub {
+  font-size: 2.45rem;
+  font-weight: 300;
+  line-height: 3.4rem;
+  color: rgba(255, 255, 255, 0.7);
+  -webkit-line-clamp: 1;
+}
+
+.tpl-A .toast-sub {
+  -webkit-line-clamp: 2;
+}
+
+.tpl-B .toast-msg {
+  -webkit-line-clamp: 2;
+}
+
+html.font-sst .toast-sub {
+  font-size: 2.25rem;
+}
+
+html.font-sst .toast-msg {
+  font-size: 2.95rem;
+}
+
+/* The PS button mark, on the ones it opens: 4.8rem, 3.2rem from the top and
+   2.6rem from the right, 1.8rem after the text; 0.3 s in, a glow grows
+   round it (6.2rem). */
+.interactive .toast-text {
+  margin-right: 1.8rem;
+}
+
+.toast-ps {
+  position: relative;
+  flex: none;
+  width: 4.8rem;
+  height: 4.8rem;
+  margin: 3.2rem 0.2rem 0 auto;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.toast-ps > svg.ps5 {
+  font-size: 3.69rem;
+}
+
+/* (Without the PS5's mark: a white disc with a controller.) */
+.toast-ps > i {
+  width: 3.54rem;
+  height: 3.54rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #17191d;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
+}
+
+.toast-ps > i svg {
+  stroke-width: 2.2;
+}
+
+.toast-ps::after {
+  content: '';
+  position: absolute;
+  inset: 0.43rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.35rem rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.1s linear, transform 0.17s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.toast.ring .toast-ps::after {
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+.progress-toast {
+  width: 65.2rem;
+}
+
+.progress-toast .toast-text {
+  flex: 1;
+}
+
+/* The controllers' batteries after picking a user (ui/toast.js padStatus).
+   This is the PS5's DeviceConnectionIndicator notification (NPXS40003
+   TemplateDeviceConnection, module 2970, with Devices 2971, the device item
+   1142 and DEVICE_LAYOUT_VALUES 619):
+   - at most 65.2rem wide;
+   - devices 1.6rem from the top and bottom (1.2rem when there are several
+     lines, 0.8rem between lines), 3.6rem from the sides (1.8rem when a line
+     is full);
+   - at most 5 to a line, 2.4rem apart;
+   - each device at least 10.4rem by 6.4rem: the 6.4rem controller with its
+     4.8rem battery 0.8rem over its right edge, both on the bottom line.
+   It sits in the toast stack, on the toast's card. Coming in and going are
+   NPXS40011's for every pop-up (module 2468): in, from 2rem to the right
+   while fading in, 0.3 s after 0.06 s; out, fading 0.3 s; both on Breeze. */
+.pad-pop {
+  max-width: 65.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.6rem 3.6rem;
+  border-radius: 1.6rem;
+  background: var(--light-mat);
+  box-shadow: 0 1.2rem 3.6rem rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateX(2rem);
+  transition: opacity 0.3s var(--ps5-breeze) 0.06s, transform 0.3s var(--ps5-breeze) 0.06s;
+}
+
+.pad-pop.in {
+  opacity: 1;
+  transform: none;
+}
+
+.pad-pop.out {
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.3s var(--ps5-breeze);
+}
+
+.pad-pop.multi {
+  padding-top: 1.2rem;
+  padding-bottom: 1.2rem;
+}
+
+.pad-pop.full {
+  padding-left: 1.8rem;
+  padding-right: 1.8rem;
+}
+
+.pad-pop-line {
+  display: flex;
+  gap: 2.4rem;
+}
+
+.pad-pop-dev {
+  display: flex;
+  justify-content: center;
+  min-width: 10.4rem;
+  min-height: 6.4rem;
+}
+
+.pad-pop-dev > span {
+  display: flex;
+  align-items: flex-end;
+}
+
+.pad-pop-pad {
+  font-size: 6.4rem;
+}
+
+.pad-pop-bat {
+  margin-left: -0.8rem;
+  font-size: 4.8rem;
+}
+
+/* Dialogs with the PlayStation font, as the PS5's own (its apps' dialog
+   styles): the title XLarge, the text under it Normal (lines 42 px). */
+html.font-sst .dlg-title {
+  font-size: var(--ps-xl);
+  line-height: 6.4rem;
+}
+
+html.font-sst .dlg-msg {
+  font-size: var(--ps-normal);
+  line-height: 4.2rem;
+}
+
+html.font-sst .info-body {
+  font-size: var(--ps-xs);
+  line-height: 3.4rem;
+}
+
+.toast-bar {
+  margin-top: 1.2rem;
+  height: 0.5rem;
+  border-radius: 0.3rem;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  position: relative;
+}
+
+.toast-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--blue);
+  border-radius: inherit;
+  transition: width 0.3s var(--ease);
+}
+
+.toast-bar.indeterminate i {
+  left: 0;
+  width: 35% !important;
+  animation: indet 1.2s var(--ease-in-out) infinite;
+}
+
+@keyframes indet {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(285.714%); }
+}
+
+/* Screenshot viewer ------------------------------------------------------ */
+.viewer-overlay {
+  background: rgba(0, 0, 0, 0.92);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.viewer-overlay.open {
+  opacity: 1;
+}
+
+.viewer-img {
+  max-width: 88vw;
+  max-height: 82vh;
+  border-radius: 1.2rem;
+  box-shadow: 0 2rem 8rem rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.3s var(--ease), transform 0.4s var(--ease-out);
+}
+
+.viewer-img.in {
+  opacity: 1;
+  transform: none;
+}
+
+.viewer-spin {
+  position: absolute;
+  bottom: 4.2rem;
+  left: 6rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 0.28rem solid rgba(255, 255, 255, 0.2);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+  animation: viewerSpin 0.8s linear infinite;
+}
+
+.viewer-spin.on {
+  opacity: 1;
+}
+
+@keyframes viewerSpin {
+  to { transform: rotate(360deg); }
+}
+
+.viewer-count {
+  position: absolute;
+  top: 4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.2rem;
+  color: var(--text-2);
+}
+
+.viewer-hints {
+  position: absolute;
+  bottom: 4rem;
+  right: 6rem;
+}
+
+.viewer-nav {
+  position: absolute;
+  top: 50%;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  font-size: 3.6rem;
+  transform: translateY(-50%);
+}
+
+.viewer-nav.prev {
+  left: 3rem;
+}
+
+.viewer-nav.next {
+  right: 3rem;
+}
+
+/* Launch ----------------------------------------------------------------- */
+/* It comes in as on the PS5 (measured frame by frame from a recording): the
+   game's art spreads out from what was pressed (--lx/--ly: its cover, the Play
+   Game button…) in a wide, soft-edged circle, across the screen in about half
+   a second, while the page's buttons and text fade out and its background
+   stays (#app.launching in base.css). Like a wave in water, the art is still
+   magnified where the edge passes and settles behind it. Only then do the
+   shade, the logo and "Starting…" come in over it. This CSS mask is the
+   fallback (no WebGL2, see .launch-overlay.ripple): the PS5's ripple bends
+   and stirs both pictures with a noise, which a mask can't do. Timing: the
+   BG layer's degree × 366.67 ms + 300, here Subtle (667 ms). */
+@property --drop {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.launch-overlay {
+  z-index: 950;
+  background: #000;
+  -webkit-mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), #000 calc(var(--drop) - 55vmax), transparent var(--drop));
+  mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), #000 calc(var(--drop) - 55vmax), transparent var(--drop));
+  transition: opacity 0.7s var(--ease);
+}
+
+.launch-overlay.open {
+  animation: launchDrop calc(0.667s * var(--spd)) cubic-bezier(0.3333, 0.6667, 0.6667, 1) both;
+}
+
+.launch-overlay.closing {
+  opacity: 0;
+  --drop: 300vmax;
+}
+
+/* Its edge is wide (55vmax: about half the screen fades over it); 175vmax
+   covers the far corner from any point. */
+@keyframes launchDrop {
+  from { --drop: 0px; }
+  to { --drop: 175vmax; }
+}
+
+body.reduce-motion .launch-overlay {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* With WebGL2 the wave is the PS5's own ripple (ui/ripple.js: its ripple_p
+   and game_splash_p shaders, ported), drawn on a canvas between the page's
+   background and its views (gameactions.js bgRipple), as the PS5's BG layer
+   is under its UI. This overlay then only brings the shade, the logo and
+   "Starting…" over it. */
+.launch-overlay.ripple,
+.launch-overlay.ripple.open {
+  background: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: none;
+}
+
+.bg-ripple {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Going back to Home: the game's picture over everything, rippling away. */
+.bg-ripple.over {
+  position: fixed;
+  z-index: 950;
+}
+
+/* A launch: the game's picture darkens a little as the logo comes (.launch-bg's). */
+.bg-ripple.launch {
+  animation: launchDim 2.6s var(--ease) 0.7s both;
+}
+
+/* Back on Home from a game (gameactions.js arriveFromGame). From its quick
+   menu: the launch screen as it ends (the art dimmed, the logo) draws back
+   into the game's tile, the launch wave run backwards (the PS5's RippleBack).
+   After the game closed: the screen comes up out of black (FadeToBlack,
+   reversed). The BG layer's own timing (ShellUIBackgroundLayer, decoded):
+   degree Subtle, 366.67 ms × 1 + 300 for a ripple, 166.67 ms × 1 + 300 for
+   a fade, progress 1 - (1 - t)^2 (the bezier below is exactly that). The page
+   fades in under it. With WebGL2 the game's picture goes in the PS5's own
+   ripple instead (.bg-ripple.over); this overlay is then only its cover, held
+   still until the ripple's canvas is ready. */
+.arrive-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  overflow: hidden;
+  pointer-events: none;
+  background: #000;
+  -webkit-mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), #000 calc(var(--drop) - 55vmax), transparent var(--drop));
+  mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), #000 calc(var(--drop) - 55vmax), transparent var(--drop));
+  animation: arriveDrop calc(0.667s * var(--spd)) cubic-bezier(0.3333, 0.6667, 0.6667, 1) both;
+}
+
+.arrive-overlay .launch-bg {
+  animation: none;
+  transform: scale(1.012);
+  filter: brightness(0.55);
+}
+
+.arrive-overlay .launch-shade,
+.arrive-overlay .launch-logo,
+.arrive-overlay .launch-title {
+  animation: none;
+}
+
+@keyframes arriveDrop {
+  from { --drop: 175vmax; }
+  to { --drop: 0px; }
+}
+
+/* From the in-game menu's Home: a wave out of the Home button pressed there,
+   Home coming through the game's picture behind its edge. The launch wave's
+   mask the other way round (same band, timing and curve), the hole growing. */
+.arrive-overlay.out {
+  -webkit-mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent calc(var(--drop) - 55vmax), #000 var(--drop));
+  mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent calc(var(--drop) - 55vmax), #000 var(--drop));
+  animation-name: arriveOut;
+}
+
+/* The in-game menu's window, going to Home: the game's picture (under the
+   closing menu), then a wave out of the Home button through all of it, the
+   launcher's Home behind. With WebGL2 it's a canvas playing the PS5's ripple
+   (overlay.js), what's left of the menu masked as it passes; else an <img>
+   and the CSS mask below. */
+.ov-cover {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Over a game in exclusive fullscreen: its picture as the menu opened, under
+   the menu (the game itself is minimized behind this window); black when
+   there's none (overlay.js). */
+.ov-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  background: #000;
+  pointer-events: none;
+}
+
+body.ov-reveal {
+  -webkit-mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent calc(var(--drop) - 55vmax), #000 var(--drop));
+  mask-image: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent calc(var(--drop) - 55vmax), #000 var(--drop));
+  animation: arriveOut calc(0.667s * var(--spd)) cubic-bezier(0.3333, 0.6667, 0.6667, 1) both;
+}
+
+/* 175vmax: the band (55vmax) has passed the far corner from any point. */
+@keyframes arriveOut {
+  from { --drop: 0px; }
+  to { --drop: 175vmax; }
+}
+
+/* From the in-game menu: the game's own last frame (its window, captured by
+   the helper as the menu went) is what draws back into the tile, as on a
+   PS5, where the game's screen ripples away. Undimmed, so it takes over
+   from the game without a jump. */
+.arrive-overlay .arrive-frame {
+  position: absolute;
+  inset: 0;
+  background: #000 center / cover no-repeat;
+}
+
+.arrive-overlay.closed {
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: arriveFade calc(0.467s * var(--spd)) cubic-bezier(0.3333, 0.6667, 0.6667, 1) both;
+}
+
+@keyframes arriveFade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+#app.arriving #views {
+  animation: fadeIn calc(0.4s * var(--spd)) var(--ease) calc(0.15s * var(--spd)) both;
+}
+
+/* Still, while the in-game menu's window is over the launcher (after the
+   animation shorthands above, which would set it running again). */
+.arrive-overlay.hold,
+#app.arrive-hold #views {
+  animation-play-state: paused;
+}
+
+/* Framed as the home screen's background (.hero-layer), so it lands where that
+   one is: magnified from the pressed point at first, settled in 0.6 s, then
+   drifting in by about 1% (as on the PS5). It stays bright until the logo
+   comes, then darkens a little for it. */
+.launch-bg {
+  position: absolute;
+  inset: -1%;
+  background-size: cover;
+  background-position: center 30%;
+  transform-origin: var(--lx, 50%) var(--ly, 50%);
+  animation: launchSettle 3.2s both, launchDim 2.6s var(--ease) 0.7s both;
+}
+
+/* Continue: the game's own screen (its window, captured as Continue is
+   pressed) instead of the launch art. Framed as the game is (full screen,
+   undimmed), only magnified at the wave's front like the art, settled by the
+   time the game takes over. */
+.launch-frame {
+  position: absolute;
+  inset: 0;
+  background: #000 center / cover no-repeat;
+  transform-origin: var(--lx, 50%) var(--ly, 50%);
+  animation: launchFrameSettle 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes launchFrameSettle {
+  from { transform: scale(1.12); }
+  to { transform: none; }
+}
+
+@keyframes launchSettle {
+  0% { transform: scale(1.12); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  19% { transform: scale(1); animation-timing-function: linear; }
+  100% { transform: scale(1.012); }
+}
+
+@keyframes launchDim {
+  from { filter: brightness(1); }
+  to { filter: brightness(0.55); }
+}
+
+.launch-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(80% 80% at 50% 50%, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.85));
+  animation: fadeIn 1.4s var(--ease) 0.6s both;
+}
+
+.launch-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rem;
+}
+
+.launch-logo-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.launch-wait {
+  position: absolute;
+  top: calc(100% + 4.0rem);
+  left: 50%;
+  width: 24rem;
+  height: 1.2rem;
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+  border: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.launch-wait.show {
+  opacity: 1;
+}
+
+.launch-wait-streak {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 15rem;
+  height: 0.25rem;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, rgba(246, 226, 190, 0) 0%, rgba(246, 226, 190, 0.08) 30%, rgba(248, 232, 202, 0.38) 64%, rgba(255, 245, 224, 0.88) 88%, rgba(255, 253, 247, 1) 97%, rgba(255, 253, 247, 0.92) 100%);
+  filter: drop-shadow(0 0 0.16rem rgba(255, 244, 222, 0.55));
+  transform: translate(-100%, -50%);
+  will-change: transform, opacity;
+  animation: launchWaitSweep 2.4s cubic-bezier(0.32, 0, 0.68, 1) infinite;
+}
+
+@keyframes launchWaitSweep {
+  0% { transform: translate(-100%, -50%); opacity: 0.35; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translate(160%, -50%); opacity: 0.15; }
+}
+
+body.reduce-motion .launch-wait-streak {
+  animation: none;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 1;
+}
+
+.launch-logo {
+  max-width: 70rem;
+  max-height: 30rem;
+  object-fit: contain;
+  filter: drop-shadow(0 1rem 3rem rgba(0, 0, 0, 0.6));
+  animation: launchLogo 1.2s var(--ease-out) 0.55s both;
+}
+
+.launch-title {
+  font-size: 7rem;
+  font-weight: 600;
+  text-align: center;
+  max-width: 120rem;
+  animation: launchLogo 1.2s var(--ease-out) 0.55s both;
+}
+
+@keyframes launchLogo {
+  from { opacity: 0; transform: scale(0.9); filter: blur(1rem); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.launch-status {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  font-size: 2.6rem;
+  color: var(--text-2);
+  animation: fadeIn 0.6s var(--ease) 1s both;
+}
+
+/* Search ----------------------------------------------------------------- */
+.search-overlay {
+  background: rgba(4, 6, 12, 0.6);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.search-overlay.open {
+  opacity: 1;
+}
+
+.search-field {
+  position: absolute;
+  top: 7rem;
+  left: 17.4rem;
+  right: 17.4rem;
+  height: 9rem;
+  border-radius: 4.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 0.2rem rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 3.6rem;
+  transform: translateY(-2rem);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.search-overlay.open .search-field {
+  transform: none;
+}
+
+.sf-icon {
+  font-size: 3.6rem;
+  color: var(--text-2);
+}
+
+.search-input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  background: none;
+  font-size: 3.6rem;
+  font-weight: 300;
+  caret-color: #fff;
+  user-select: text;
+}
+
+.search-input::placeholder {
+  color: var(--text-4);
+}
+
+.search-label {
+  position: absolute;
+  top: 20rem;
+  left: 17.4rem;
+  font-size: 2.3rem;
+  color: var(--text-3);
+}
+
+.search-results {
+  position: absolute;
+  top: 25rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 2.6rem;
+  padding: 1.4rem 17.4rem 2rem;
+  overflow-x: auto;
+  scroll-padding: 0 17.4rem;
+}
+
+.sr-tile {
+  flex: none;
+  width: 19rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  animation: fadeUp 0.4s var(--ease-out) backwards;
+}
+
+.sr-art {
+  position: relative;
+  width: 19rem;
+  height: 19rem;
+  border-radius: 1.4rem;
+  background: rgba(255, 255, 255, 0.06);
+  transition: transform 0.3s var(--ease-out), box-shadow 0.2s;
+}
+
+.sr-tile.focused .sr-art {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 0.35rem #fff, 0 0 3rem rgba(255, 255, 255, 0.25);
+}
+
+.sr-name {
+  font-size: 1.9rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sr-tile.focused .sr-name {
+  color: #fff;
+}
+
+.search-osk {
+  position: absolute;
+  left: 50%;
+  bottom: 7rem;
+  transform: translateX(-50%);
+  transition: opacity 0.3s var(--ease);
+}
+
+.search-overlay.results-focus .search-osk {
+  opacity: 0.45;
+}
+
+.search-hints {
+  position: absolute;
+  right: 7rem;
+  bottom: 3.6rem;
+}
+
+/* ---- Focus ring integration ---------------------------------- */
+.dlg-btn {
+  position: relative;
+  --fx-r: 3.2rem;
+  --fx-gap: 0.35rem;
+}
+
+.dlg-btn.focused {
+  box-shadow: none;
+}
+
+.match-row {
+  --fx-r: 1.2rem;
+}
+
+.match-row.focused {
+  box-shadow: none;
+}
+
+.sr-art {
+  --fx-r: 1.4rem;
+}
+
+.sr-tile.focused .sr-art {
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.5);
+}
+
+.search-results {
+  padding-top: 2rem;
+  padding-bottom: 2.4rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sound theme store                                                    */
+/* ------------------------------------------------------------------ */
+.sound-store {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 6, 12, 0.72);
+  backdrop-filter: blur(2rem);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.sound-store.open {
+  opacity: 1;
+}
+
+.sound-store.closing {
+  opacity: 0;
+}
+
+.ss-panel {
+  width: min(168rem, 92vw);
+  height: 92rem;
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.98);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.sound-store.open .ss-panel {
+  transform: none;
+}
+
+.ss-head {
+  display: flex;
+  align-items: center;
+  gap: 4rem;
+  margin-bottom: 3.4rem;
+}
+
+.ss-title {
+  font-size: 5.2rem;
+  font-weight: 300;
+}
+
+.ss-tabs {
+  display: flex;
+  gap: 1rem;
+}
+
+.ss-tab {
+  font-size: 2.6rem;
+  padding: 0.8rem 2.4rem;
+  border-radius: 3rem;
+  color: var(--text-3);
+  transition: color 0.2s, background 0.2s;
+}
+
+.ss-tab.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ss-status {
+  margin-left: auto;
+  font-size: 2.2rem;
+  color: var(--text-3);
+}
+
+.ss-scroll {
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1.8rem;
+  margin: -1.8rem;
+  scrollbar-width: none;
+}
+
+.ss-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.ss-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3rem;
+}
+
+.ss-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 0 2rem;
+  text-align: left;
+  border-radius: 1.6rem;
+  background: rgba(24, 26, 33, 0.85);
+  transition: transform 0.3s var(--ease-out), background 0.2s;
+  --fx-r: 1.6rem;
+  animation: fadeUp 0.45s var(--ease-out) backwards;
+}
+
+.ss-card.focused {
+  transform: scale(1.03);
+  background: rgba(40, 43, 54, 0.96);
+}
+
+.ss-img {
+  aspect-ratio: 16 / 9;
+  border-radius: 1.6rem 1.6rem 0 0;
+  overflow: hidden;
+  background: #111319;
+  display: grid;
+  place-items: center;
+  font-size: 6rem;
+  color: var(--text-3);
+}
+
+.ss-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ss-name {
+  padding: 0 2rem;
+  font-size: 2.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ss-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 2rem;
+  font-size: 1.9rem;
+  color: var(--text-3);
+}
+
+.ss-meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ss-meta svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.ss-tag {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 2rem;
+  font-size: 1.7rem;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(1rem);
+}
+
+.ss-tag.on {
+  background: rgba(255, 255, 255, 0.94);
+  color: #141414;
+}
+
+.ss-tag.busy {
+  background: rgba(40, 110, 255, 0.85);
+}
+
+.ss-tag svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.ss-empty {
+  grid-column: 1 / -1;
+  padding: 10rem 0;
+  text-align: center;
+  font-size: 2.6rem;
+  color: var(--text-3);
+}
+
+.ss-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 3rem;
+}
+
+.ss-credit {
+  font-size: 1.9rem;
+  color: var(--text-3);
+}
+
+/* ------------------------------------------------------------------ */
+/* Discord conversation                                                 */
+/* ------------------------------------------------------------------ */
+.chat-dialog {
+  width: 92rem;
+  max-width: 92vw;
+  height: 80rem;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.chat-head .dlg-title {
+  margin: 0;
+}
+
+.chat-icon {
+  width: 5.6rem;
+  height: 5.6rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  background: rgba(88, 101, 242, 0.85);
+}
+
+.chat-list {
+  flex: 1;
+  min-height: 0;
+  margin: 2.4rem 0;
+  padding-right: 1rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.chat-loading,
+.chat-empty {
+  margin: auto;
+  color: var(--text-3);
+  font-size: 2.3rem;
+  text-align: center;
+}
+
+.chat-msg {
+  display: flex;
+  gap: 1.6rem;
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+}
+
+.chat-msg:not(.grouped) {
+  margin-top: 1.2rem;
+}
+
+.chat-av {
+  width: 4.6rem;
+  height: 4.6rem;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.chat-msg.grouped .chat-av {
+  height: 0;
+  background: none;
+}
+
+.chat-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-body {
+  min-width: 0;
+}
+
+.chat-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2rem;
+  font-size: 2.1rem;
+}
+
+.chat-meta span {
+  font-size: 1.7rem;
+  color: var(--text-3);
+}
+
+.chat-msg.self .chat-meta b {
+  color: #b9c1ff;
+}
+
+.chat-text {
+  font-size: 2.2rem;
+  line-height: 1.45;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-hints {
+  margin-top: 1.6rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chat-dialog .dlg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.dlg-btn svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Capture menu (Create button) -------------------------------------------- */
+.capture-bar {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 0.22s var(--ease);
+}
+
+.capture-bar.open {
+  opacity: 1;
+}
+
+.cb-band {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 24vh;
+  padding: 0 5.5rem 2rem;
+  background: linear-gradient(to bottom, rgba(8, 9, 13, 0.82), rgba(8, 9, 13, 0.96) 18%, rgba(6, 7, 10, 0.98));
+  transform: translateY(3rem);
+  transition: transform 0.32s var(--ease-out);
+}
+
+.capture-bar.open .cb-band {
+  transform: none;
+}
+
+.cb-left {
+  display: flex;
+  align-items: center;
+}
+
+.cb-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cb-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding-top: 3.4rem;
+}
+
+.cb-row {
+  display: flex;
+  gap: 4.4rem;
+}
+
+.cb-btn {
+  --fx-r: 4.2rem; /* round focus ring */
+  width: 8.4rem;
+  height: 8.4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 4.4rem;
+  color: #fff;
+  background: transparent;
+  transition: background 0.18s, color 0.054s steps(1, end), transform 0.18s var(--ease-out), box-shadow 0.18s;
+}
+
+.cb-btn .rec-dot {
+  color: #e5343c;
+}
+
+.cb-btn.focused {
+  background: #f4f5f7;
+  color: #17181c;
+}
+
+.cb-btn.disabled {
+  opacity: 0.35;
+}
+
+.cb-btn.recording .rec-dot {
+  animation: recPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes recPulse {
+  50% { opacity: 0.35; }
+}
+
+.cb-opt {
+  font-size: 4rem;
+}
+
+.cb-label {
+  min-height: 3.2rem;
+  font-size: 2.6rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.cb-thumb {
+  --fx-r: 0.4rem;
+  position: relative;
+  width: 24rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.4rem;
+  background: #1a1c22;
+  display: grid;
+  place-items: center;
+  transition: box-shadow 0.18s, transform 0.18s var(--ease-out);
+}
+
+.cb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit; /* no overflow clipping: it would hide the focus ring */
+}
+
+.cb-thumb-empty {
+  font-size: 4.4rem;
+  color: var(--text-3);
+}
+
+.cb-thumb-badge {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  font-size: 2rem;
+  color: #fff;
+  filter: drop-shadow(0 0.2rem 0.4rem rgba(0, 0, 0, 0.6));
+}
+
+.cb-thumb.focused {
+  transform: scale(1.03);
+}
+
+.cb-status {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24vh + 1.6rem);
+  transform: translateX(-50%);
+  padding: 1rem 2.4rem;
+  border-radius: 99rem;
+  background: rgba(8, 9, 13, 0.88);
+  color: var(--text-2);
+  font-size: 2.1rem;
+  opacity: 0;
+  transition: opacity var(--fade-out);
+}
+
+.cb-status.show {
+  opacity: 1;
+  transition: opacity var(--fade-in);
+}
+
+/* Media Gallery viewer (the gallery itself is in library.css) -------------- */
+.gallery-viewer {
+  /* Same layer as other overlays: menus opened from it stack above it. */
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.22s var(--ease);
+}
+
+.gallery-viewer.open {
+  opacity: 1;
+}
+
+.gv-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.gv-media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.gv-media img,
+.gv-media video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.gallery-viewer.full .gv-media img,
+.gallery-viewer.full .gv-media video {
+  width: 100%;
+  height: 100%;
+}
+
+/* Full screen: the picture takes the whole screen, the bar floats over it and fades when idle. */
+.gallery-viewer.full .gv-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.gallery-viewer.full.idle .gv-bar {
+  opacity: 0;
+}
+
+.gallery-viewer.full.idle {
+  cursor: none;
+}
+
+.gv-osd {
+  position: absolute;
+  top: 4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1rem 2.4rem;
+  border-radius: 99rem;
+  background: rgba(8, 9, 13, 0.78);
+  color: #fff;
+  font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity var(--fade-out);
+  pointer-events: none;
+}
+
+.gv-osd.show {
+  opacity: 1;
+  transition: opacity var(--fade-in);
+}
+
+.gv-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2rem 5rem;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.85));
+}
+
+.gv-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.gv-title b {
+  font-size: 2.6rem;
+  font-weight: 500;
+}
+
+.gv-title span {
+  font-size: 1.9rem;
+  color: var(--text-3);
+}
+
+/* Sort / filter panel beside the round sort button (library, media gallery).
+   Measured from a PS5 video of the Game Library's at 1440p: the screen dims
+   to 42% (no blur); a flat panel 39.8rem wide, 1rem right of the button and
+   0.9rem above its top, a little lighter on its left (26 -> 22 grey). Sort by
+   in a 9.7rem row, a line, "Filters", rows 7.2rem apart, the Reset Filters
+   pill (7rem); text 3.15rem in, values 3.26rem from the right; the ring 1.1rem
+   in from the sides. Its choices open beside it (.pom-sub); meanwhile it
+   darkens (18, 20, 26) and its other rows grey out. Sizes for the PlayStation
+   font, with the default font's equivalents. */
+.fp-dim {
+  background: rgba(0, 0, 0, 0.58);
+}
+
+.fp-panel {
+  position: fixed;
+  width: 39.8rem;
+  border-radius: 0.3rem;
+  /* The drop-down's grey, as every selection panel. */
+  background: linear-gradient(90deg, #222429, #17191d);
+  opacity: 0;
+  transform: scale(0.97);
+  transform-origin: 0 0;
+  transition: opacity 0.1s linear, transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.fp-overlay.open .fp-panel {
+  opacity: 1;
+  transform: none;
+}
+
+.fp-overlay.closing .fp-panel {
+  visibility: hidden;
+}
+
+.fp-panel.open-sub {
+  background: linear-gradient(90deg, #17191d, #101215);
+}
+
+.fp-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.7rem 1.1rem 2.1rem;
+}
+
+.fp-row {
+  --fx-r: 0.45rem;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  height: 7.2rem;
+  padding: 0 2.16rem 0 2.05rem;
+  font-size: 3.2rem;
+  font-weight: 300;
+  text-align: left;
+  white-space: nowrap;
+  transition: color 0.15s linear;
+}
+
+.fp-row.has-value {
+  height: 9.7rem;
+}
+
+.fp-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fp-value {
+  font-size: 2.6rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.fp-divider {
+  display: block;
+  flex: none;
+  height: 0.15rem;
+  margin: 1.8rem 2.16rem 0 2.05rem;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.fp-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 5.6rem;
+  margin-top: 0.6rem;
+  padding: 0 2.05rem;
+  font-size: 2.9rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.fp-btn {
+  --fx-r: 3.5rem;
+  flex: none;
+  align-self: stretch;
+  height: 7rem;
+  margin: 2.1rem 1.7rem 0;
+  border-radius: 3.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 3rem;
+  font-weight: 600;
+  transition: background 0.15s, color 0.045s steps(1, end);
+}
+
+.fp-btn.focused {
+  background: rgb(var(--fill));
+  color: #141414;
+}
+
+.fp-btn.disabled {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* A divider after the pill (the library's Add Games below it). */
+.fp-btn + .fp-divider {
+  margin-top: 2.1rem;
+}
+
+html.font-sst .fp-row {
+  font-size: 3rem;
+}
+
+html.font-sst .fp-value {
+  font-size: 2.4rem;
+}
+
+html.font-sst .fp-header {
+  font-size: 2.6rem;
+}
+
+html.font-sst .fp-btn {
+  font-size: 2.9rem;
+}
+
+.fp-overlay:not(.ready) .fp-row::before,
+.fp-overlay:not(.ready) .fp-row::after,
+.fp-overlay:not(.ready) .fp-btn::before,
+.fp-overlay:not(.ready) .fp-btn::after {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+.fp-panel.open-sub .fp-row:not(.active),
+.fp-panel.open-sub .fp-header,
+.fp-panel.open-sub .fp-btn {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.fp-panel.open-sub .fp-value {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* Tick boxes beside it (the PS5's Platform list): grey rounded squares. */
+.cm-item {
+  --fx-r: 0.45rem;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 7.2rem;
+  padding: 0 4.5rem 0 1.85rem;
+  font-size: 3.2rem;
+  font-weight: 300;
+  text-align: left;
+  white-space: nowrap;
+}
+
+html.font-sst .cm-item {
+  font-size: 3rem;
+}
+
+.cm-item.fx-in {
+  --fx-at-y: -0.22rem;
+}
+
+.cm-item.fx-in::before {
+  inset: -0.22rem 0;
+}
+
+.cm-box {
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 0.6rem;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 0.2rem rgba(255, 255, 255, 0.24);
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.cm-item.on .cm-box {
+  color: #fff;
+}
+
+.cm-item.focused .cm-box {
+  box-shadow: inset 0 0 0 0.2rem rgba(255, 255, 255, 0.24), 0 0 0.8rem 0.4rem rgba(255, 255, 255, 0.25);
+}
+
+/* Download a game (launcher's own "where to install", instead of Steam's dialog) */
+.install-dialog {
+  width: 92rem;
+}
+
+.id-head {
+  display: flex;
+  align-items: center;
+  gap: 2.6rem;
+}
+
+.id-cover {
+  position: relative;
+  flex: none;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.id-cover .tile-art {
+  position: absolute;
+  inset: 0;
+}
+
+.id-title {
+  min-width: 0;
+}
+
+.id-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 3rem;
+  margin-top: 1.2rem;
+  font-size: 2.1rem;
+  color: var(--text-3);
+}
+
+.id-sizes b {
+  margin-left: 0.6rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.id-label {
+  margin: 3.4rem 0 1.2rem;
+  font-size: 2.1rem;
+  color: var(--text-3);
+}
+
+.id-libs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.id-lib {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 0 2rem;
+  padding: 1.8rem 2.2rem 2.4rem;
+  border-radius: 1.2rem;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  transition: background 0.18s;
+  --fx-r: 1.2rem;
+}
+
+/* .id-lib.focused: only the ring, no fill (PS5). */
+
+.id-lib.disabled {
+  opacity: 0.42;
+}
+
+.id-radio {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.22rem rgba(255, 255, 255, 0.6);
+  display: grid;
+  place-items: center;
+}
+
+.id-radio i {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #fff;
+  transform: scale(0);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.id-lib.on .id-radio i {
+  transform: scale(1);
+}
+
+.id-drive {
+  font-size: 3rem;
+  color: var(--text-2);
+  display: grid;
+}
+
+.id-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.id-text b {
+  font-size: 2.5rem;
+  font-weight: 500;
+}
+
+.id-text em {
+  font-style: normal;
+  font-size: 1.8rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.id-free {
+  font-size: 2.1rem;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.id-bar {
+  position: absolute;
+  left: 2.2rem;
+  right: 2.2rem;
+  bottom: 1.1rem;
+  height: 0.4rem;
+  border-radius: 0.2rem;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.id-bar i {
+  display: block;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.id-note {
+  margin-top: 2.4rem;
+  font-size: 2rem;
+}
+
+.install-dialog .dlg-btn.disabled {
+  opacity: 0.4;
+}
+
+/* File browser (ui/filebrowser.js): the launcher's own, instead of Explorer.
+   A window over the screen, 65% of it each way, on Settings' background (the
+   PS5's light, put in by ps5light.js overlayLight); the screen stays in sight
+   behind, dimmed. It comes and goes as the PS5's pop-ups (PUI
+   PushPopupShowing / PopPopupHiding): fading in and growing from 0.97 over
+   0.5 s after 0.1 s, and out to 0.97 in 0.2 s after 0.1 s (Smooth Breeze). */
+.fb-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity var(--popup-out);
+}
+
+.fb-overlay.open .fb-dim {
+  opacity: 1;
+  transition: opacity var(--popup-in);
+}
+
+.fb-win {
+  position: absolute;
+  left: 17.5%;
+  top: 17.5%;
+  width: 65%;
+  height: 65%;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  background: #121219;
+  box-shadow: 0 2.4rem 8rem rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  scale: 0.97;
+  transition: opacity var(--popup-out), scale var(--popup-out);
+}
+
+.fb-overlay.open .fb-win {
+  opacity: 1;
+  scale: 1;
+  transition: opacity var(--popup-in), scale var(--popup-in);
+}
+
+.fb-title {
+  position: absolute;
+  top: 3.6rem;
+  left: 4.8rem;
+  max-width: 78rem;
+  font-size: 3.6rem;
+  font-weight: 300;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fb-filter {
+  position: absolute;
+  top: 4.9rem;
+  right: 4.8rem;
+  font-size: 2rem;
+  color: var(--text-3);
+}
+
+.fb-crumbs {
+  position: absolute;
+  top: 9.4rem;
+  left: 3.8rem;
+  right: 4.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 2.2rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.fb-crumb {
+  flex: none;
+  max-width: 44rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.8rem;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-input="mouse"] .fb-crumb:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.fb-crumb.last {
+  color: #fff;
+}
+
+.fb-crumb-sep {
+  flex: none;
+  display: grid;
+  font-size: 1.8rem;
+  color: var(--text-4);
+}
+
+.fb-places {
+  position: absolute;
+  top: 15rem;
+  left: 2.8rem;
+  width: 32rem;
+  bottom: 11.4rem;
+  padding: 0.4rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow: hidden;
+}
+
+.fb-places-head {
+  padding: 0 2rem 1rem;
+  font-size: 2rem;
+  color: var(--text-3);
+}
+
+.fb-place {
+  flex: none;
+  height: 5.4rem;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  border-radius: 1rem;
+  font-size: 2.4rem;
+  text-align: left;
+  color: var(--text-2);
+  --fx-r: 1rem;
+}
+
+.fb-place-icon {
+  width: 3rem;
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  color: var(--text-3);
+}
+
+.fb-place-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fb-place.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fb-place.active .fb-place-icon {
+  color: #fff;
+}
+
+.fb-place.focused {
+  color: #fff;
+}
+
+.fb-list-wrap {
+  position: absolute;
+  top: 14rem;
+  left: 36.4rem;
+  right: 2.8rem;
+  bottom: 11.4rem;
+  padding: 0 0.6rem;
+  overflow: hidden;
+}
+
+/* Into a folder and back, as Settings' pages change (css/settings.css): the
+   folder left fades (0.2 s) and shrinks to 0.97 (0.22 s); 0.11 s in, the
+   other fades in (0.23 s) and grows from 0.97 (0.32 s), both about the row
+   chosen. (scale, not transform: the list scrolls with its transform.) */
+.fb-ghost {
+  position: absolute;
+  top: 0;
+  left: 0.6rem;
+  right: 0.6rem;
+  pointer-events: none;
+  animation:
+    viewFadeOut calc(0.2s * var(--spd)) var(--zoom-out-ease) both,
+    fbShrink calc(0.22s * var(--spd)) var(--zoom-out-ease) both;
+}
+
+.fb-list.fb-enter {
+  animation:
+    viewFadeIn calc(0.23s * var(--spd)) var(--zoom-fade-ease) calc(0.11s * var(--spd)) both,
+    fbGrow calc(0.32s * var(--spd)) var(--zoom-in-ease) calc(0.11s * var(--spd)) both;
+}
+
+@keyframes fbShrink {
+  from { scale: 1; }
+  to { scale: 0.97; }
+}
+
+@keyframes fbGrow {
+  from { scale: 0.97; }
+  to { scale: 1; }
+}
+
+.fb-list-wrap.fade-top {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 4rem);
+  mask-image: linear-gradient(180deg, transparent 0, #000 4rem);
+}
+
+.fb-list {
+  padding: 1rem 0 4rem;
+  transition: transform calc(0.3s * var(--spd)) var(--ease-out);
+}
+
+.fb-row {
+  width: 100%;
+  height: 7.4rem;
+  padding: 0 2.4rem 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+  text-align: left;
+  border-radius: 1rem;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  --fx-r: 1rem;
+}
+
+.fb-row.focused {
+  box-shadow: none;
+}
+
+.fb-check {
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 0.7rem;
+  display: none;
+  place-items: center;
+  font-size: 2.4rem;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.15s, color 0.15s;
+}
+
+.fb-overlay.multi .fb-check {
+  display: grid;
+}
+
+.fb-overlay.multi .fb-row.is-dir .fb-check {
+  visibility: hidden;
+}
+
+.fb-row.on .fb-check {
+  background: #fff;
+  color: #141414;
+}
+
+.fb-icon {
+  flex: none;
+  width: 4.6rem;
+  height: 4.6rem;
+  display: grid;
+  place-items: center;
+  font-size: 3.3rem;
+  color: var(--text-2);
+}
+
+.fb-row.is-dir .fb-icon {
+  color: #9ec0ff;
+}
+
+.fb-icon img {
+  width: 3.2rem;
+  height: 3.2rem;
+}
+
+.fb-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 2.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fb-meta {
+  flex: none;
+  font-size: 2.1rem;
+  color: var(--text-3);
+  white-space: pre;
+}
+
+.fb-chev {
+  flex: none;
+  display: grid;
+  font-size: 2.4rem;
+  color: var(--text-4);
+}
+
+.fb-empty {
+  position: absolute;
+  top: 16rem;
+  left: 39rem;
+  font-size: 2.6rem;
+  color: var(--text-3);
+}
+
+.fb-foot {
+  position: absolute;
+  left: 4.8rem;
+  right: 4.8rem;
+  bottom: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3rem;
+}
+
+.fb-btns {
+  display: flex;
+  gap: 2rem;
+}
+
+.fb-btn {
+  min-width: 22rem;
+  height: 6rem;
+  padding: 0 3.2rem;
+  border-radius: 3.2rem;
+  font-size: 2.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  --fx-r: 3.2rem;
+}
+
+.fb-btn.primary {
+  background: rgb(var(--fill));
+  color: #141414;
+}
+
+.fb-btn.disabled {
+  opacity: 0.35;
+}
+
+/* SteamGridDB shares the Sound Themes browser; only artwork-specific details differ. */
+.sgdb-store .ss-head { flex-wrap: wrap; row-gap: 1.4rem; }
+.sgdb-store .ss-status { flex-basis: 100%; margin-left: 0; overflow-wrap: anywhere; }
+.sgdb-store .ss-panel { max-height: 92vh; }
+.sgdb-store .ss-scroll { min-height: 0; }
+.sgdb-store .ss-card { min-width: 0; }
+.sgdb-store .ss-img img { object-fit: contain; }
+.sgdb-store .ss-foot { flex-wrap: wrap; gap: 1.4rem; }
+
+/* These buttons grow when focused, and the ring grows with them (it is drawn
+   by the button), so it doesn't also shrink into place on its own, which
+   would go on after the button has settled. It still goes at once when focus
+   moves on (base.css). */
+.dlg-btn::before {
+  transform: none;
+}
+
+/* PS5 drop-down and slider rows (ui/psselect.js) --------------------------
+   Measured from PS5 videos at 1440p: the screen dims to half (0.2 s, settling
+   like the PS5's), all but the row's name and description, which are drawn
+   again above it (.psel-row). The options fade in evenly over 0.24 s, their
+   panel's grey a moment later, and the ring on the ticked one last. Leaving,
+   the panel goes at once and the screen lightens in 0.1 s. */
+.psel-dim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.38, 0.55, 0.35, 1);
+}
+
+.psel-overlay.open .psel-dim {
+  opacity: 1;
+}
+
+.psel-overlay.closing .psel-dim {
+  opacity: 0;
+  transition: opacity 0.1s linear;
+}
+
+.psel-overlay > .psel-row {
+  position: fixed;
+  margin: 0;
+  pointer-events: none;
+  background: none !important;
+  transition: none;
+}
+
+/* Its description stays open as it was on the row. */
+.psel-row > .si-desc {
+  height: auto;
+  margin-top: -2.08rem;
+  opacity: 1;
+  transition: none;
+}
+
+/* The value goes under the options. */
+.psel-overlay.is-select .psel-row .si-value,
+.psel-overlay.is-select .psel-row .si-chev {
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+
+.psel-row .ps-slider {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* The row underneath keeps no ring while it's chosen from, and its content
+   hides under the copy (no doubled text should they part by a pixel). */
+.psel-src.fx::before,
+.psel-src.fx::after,
+.psel-src > .fx-wave {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+.psel-src > * {
+  visibility: hidden;
+}
+
+/* The panel: 41.5rem wide at least, square-ish corners, a flat dark grey a
+   little lighter on the left (#222429 to #17191d, measured). Options 6.67rem
+   apart, the text 7.36rem in, the tick before it. */
+.psel-panel {
+  position: fixed;
+  min-width: 41.5rem;
+  max-width: 72rem;
+  border-radius: 0.3rem;
+  isolation: isolate;
+}
+
+.psel-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--menu-a), var(--menu-b));
+  opacity: 0;
+  transition: opacity 0.12s linear 0.1s;
+}
+
+/* (The padding is inside the scrolling list, so the ring round the first and
+   last options isn't cut off.) */
+.psel-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.28rem;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  opacity: 0;
+  transition: opacity 0.24s linear;
+}
+
+.psel-overlay.open .psel-panel::before,
+.psel-overlay.open .psel-list {
+  opacity: 1;
+}
+
+.psel-overlay.closing .psel-panel {
+  visibility: hidden;
+}
+
+.psel-item {
+  --fx-r: 0.4rem;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 6.67rem;
+  padding-right: 3.2rem;
+  font-size: 2.9rem;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* The ring a little taller than the option, as on the PS5, and the area
+   light filling it as far as it does in other rows (just inside the ring). */
+.psel-item.fx-in {
+  --fx-at-y: -0.38rem;
+}
+
+.psel-item.fx-in::before {
+  inset: -0.38rem 0;
+}
+
+.psel-item.fx-in::after {
+  inset: calc(var(--fx-w) + 0.15rem - 0.38rem) calc(var(--fx-w) + 0.15rem);
+}
+
+.psel-overlay:not(.ready) .psel-item::before,
+.psel-overlay:not(.ready) .psel-item::after {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+.psel-item.disabled {
+  opacity: 0.38;
+}
+
+.psel-item.danger .psel-label {
+  color: #ff9a9a;
+}
+
+.psel-check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 7.36rem;
+  padding-left: 2.75rem;
+  font-size: 2.5rem;
+}
+
+.psel-hint {
+  margin-left: auto;
+  padding-left: 2.4rem;
+  font-size: 2.2rem;
+  color: var(--text-3);
+}
+
+html.font-sst .psel-item {
+  font-size: 2.8rem;
+}
+
+/* PS5 options menu (ui/dialogs.js optionsMenu) -----------------------------
+   Measured from PS5 videos of a game's options at 1440p: the screen dims to
+   half (as the drop-down, .psel-dim) and the panel comes in beside the tile,
+   fading in over 0.1 s as it settles from a touch smaller; every panel has
+   the drop-down's grey, lighter on its left (#222429 -> #17191d). Rows 7.2rem
+   apart, names 3.15rem in, 4.8rem clear of the right edge (an arrow there on
+   rows with more choices); the ring 7.65rem tall and 0.3rem in from the
+   sides, coming on 0.25 s after the panel from a touch larger. The game's
+   menu is 54rem wide, its Manage block apart below (1.6rem, where the PS5
+   has Eject Disc). A row's further choices open 1rem to the right; then the
+   first panel darkens and its other rows grey out, the row it came from
+   staying white while its ring leaves. A tick column (3.45rem in, the name
+   8.7rem in) only where a choice is ticked. */
+.pom-box {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  min-width: 41.5rem;
+  max-width: 80rem;
+  opacity: 0;
+  transform: scale(0.97);
+  transform-origin: 0 0;
+  transition: opacity 0.1s linear 0.05s, transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1) 0.05s;
+}
+
+.pom-box.wide {
+  min-width: 54rem;
+}
+
+.pom-box.pom-sub {
+  transition-delay: 0s;
+}
+
+.pom-overlay.open .pom-box {
+  opacity: 1;
+  transform: none;
+}
+
+.pom-overlay.closing .pom-box {
+  visibility: hidden;
+}
+
+.pom-panel {
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, var(--menu-a), var(--menu-b));
+}
+
+.pom-box.open-sub .pom-panel {
+  background: linear-gradient(90deg, var(--menu-b), var(--menu-c));
+}
+
+.pom-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0.3rem 0.8rem;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.pom-item {
+  --fx-r: 0.45rem;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 7.2rem;
+  padding: 0 2.6rem 0 2.85rem;
+  /* "Check for Update" 23.1rem long on the PS5: 3rem in either font. */
+  font-size: 3rem;
+  white-space: nowrap;
+  text-align: left;
+  transition: color 0.15s linear;
+}
+
+.pom-label {
+  margin-right: 1.9rem;
+}
+
+.pom-chev {
+  flex: none;
+  display: flex;
+  margin-left: auto;
+  font-size: 2.6rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.pom-item.fx-in {
+  --fx-at-y: -0.22rem;
+}
+
+.pom-item.fx-in::before {
+  inset: -0.22rem 0;
+}
+
+.pom-item.fx-in::after {
+  inset: calc(var(--fx-w) + 0.15rem - 0.22rem) calc(var(--fx-w) + 0.15rem);
+}
+
+.pom-overlay:not(.ready) .pom-item::before,
+.pom-overlay:not(.ready) .pom-item::after {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+/* The ring comes on from a touch larger. */
+/* (As in the PS5's videos: from 1.04x, 0.18 s, on its c10 curve.) */
+.pom-overlay.ring-in .pom-item.focused::before {
+  animation: pomRingIn 0.18s var(--ps5-c10) both;
+}
+
+@keyframes pomRingIn {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+
+.pom-item.disabled {
+  opacity: 0.38;
+}
+
+.pom-item.danger {
+  color: #fca5a5;
+}
+
+.pom-item.pom-slider {
+  height: auto;
+  padding: 1.5rem 2.6rem 1.7rem 2.85rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.1rem;
+  cursor: pointer;
+}
+
+.pom-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.6rem;
+}
+
+.pom-slider-head .pom-label {
+  margin-right: 0;
+  font-size: 2.4rem;
+}
+
+.pom-sval {
+  font-size: 2.05rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.pom-strack {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.3rem 0;
+}
+
+.pom-strack .ps-slider,
+.pom-strack .slider {
+  width: 100%;
+}
+
+.has-checks .pom-item {
+  padding-left: 0;
+}
+
+.pom-check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 8.4rem;
+  padding-left: 3.45rem;
+  font-size: 2.5rem;
+}
+
+/* What the menu is for (the tile, or the row whose choices open beside it)
+   loses its ring at once (the PS5's videos: gone from one frame to the next;
+   the menu is a scene of its own, and the PS5 unbinds the ring rather than
+   hiding it). */
+.menu-src.fx::before,
+.menu-src .fx::before,
+.pom-item.active::before,
+.fp-row.active::before {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+.menu-src.fx::after,
+.menu-src .fx::after,
+.menu-src > .fx-wave,
+.pom-item.active::after,
+.pom-item.active > .fx-wave,
+.fp-row.active::after,
+.fp-row.active > .fx-wave {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+/* The profile menu, as the PS5's Home builds it (NPXS40002, its "my mini
+   profile" function control): a 65.2rem x 21.6-81rem frame at 118.8rem across
+   and 12.6rem down, corners 1.6rem, on the light mat. Its name sits in an 8rem
+   header, Small at 70%, 3.2rem in (the header's 2.4rem inside the list's
+   0.8rem). Rows from a video at 1440p: 9.8rem apart,
+   a solid icon (3.6rem) 3.4rem in, the name 10rem in, faint lines between them
+   (not round the focused one). Opening, the frame fades in over 0.25 s (Blast)
+   after 0.05 s and its contents over 0.15 s (linear); closing, the contents go
+   in 0.1 s and the frame in 0.3 s (linear). A wave crosses the first row once
+   it is in and its ring comes 0.17 s in (video). The frame also grows from
+   0.97 as it comes in and shrinks back to 0.97 as it goes, about the avatar
+   that opened it: it is a PUI modal scene, whose popup transitions
+   (PushPopupShowing / PopPopupHiding) scale from and to 0.97 about the pressed
+   widget (dialogs.js sets the origin). */
+.pom-box.pom-profile {
+  width: 65.2rem;
+  min-width: 0;
+  transform: scale(0.97);
+  transition: opacity 0.3s linear, transform 0.3s linear;
+}
+
+.pom-overlay.open .pom-box.pom-profile {
+  transform: none;
+  transition: opacity 0.25s var(--ease-out) 0.05s, transform 0.25s var(--ease-out) 0.05s;
+}
+
+.pom-overlay.closing .pom-box.pom-profile {
+  visibility: visible;
+}
+
+.pom-profile .pom-panel {
+  min-height: 21.6rem;
+  border-radius: 1.6rem;
+  background: var(--light-mat);
+}
+
+.pom-profile .pom-panel > * {
+  opacity: 0;
+  transition: opacity 0.1s linear;
+}
+
+.pom-overlay.open .pom-profile .pom-panel > * {
+  opacity: 1;
+  transition: opacity 0.15s linear 0.05s;
+}
+
+/* Its dim, from the PS5's video (2026-12-04, 1440p): the modal darkens the
+   screen to 68% (black at 32%) on Blast over 0.25 s from the press, and the
+   frame with its contents follows 0.05 s later (the contents start with the
+   frame, so they never show before it). Closing, the dim goes with the frame
+   (0.3 s, linear). */
+.pom-overlay.is-profile .psel-dim {
+  background: rgba(0, 0, 0, 0.32);
+  transition: opacity 0.25s var(--ps5-blast);
+}
+
+.pom-overlay.closing.is-profile .psel-dim {
+  transition: opacity 0.3s linear;
+}
+
+.pom-head {
+  display: flex;
+  align-items: center;
+  height: 8rem;
+  padding: 0 3.2rem;
+  font-size: 2.9rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* (Room above the first choice for its ring, which reaches 0.22rem above it:
+   the list scrolls, so it would clip it there. The choices stay where they were.) */
+.pom-profile .pom-list {
+  padding: 0.3rem 0.3rem 0.6rem;
+  margin-top: -0.3rem;
+}
+
+.pom-profile .pom-item {
+  height: 9.8rem;
+  padding-left: 3.1rem;
+  font-size: 3.35rem;
+  font-weight: 300;
+}
+
+.pom-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  margin-right: 3rem;
+  font-size: 3.6rem;
+}
+
+html.font-sst .pom-head {
+  font-size: var(--ps-small);
+}
+
+html.font-sst .pom-profile .pom-item {
+  font-size: 3rem;
+}
+
+.pom-profile .pom-item + .pom-item {
+  background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)) no-repeat 9.7rem 0 / calc(100% - 12.3rem) 0.1rem;
+}
+
+.pom-profile .pom-item.focused,
+.pom-profile .pom-item.focused + .pom-item {
+  background-size: 0 0;
+}
+
+.pom-box.open-sub .pom-item:not(.active) {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* The avatar's own ring goes too while its menu is open (PS5). */
+.tb-icon.menu-src {
+  box-shadow: none;
+}
+
+/* A service's sign-in page (ui/weblogin.js: Epic, Microsoft): most of the screen, the page in a
+   rounded box as in the setup's web steps. */
+.dialog.web-login {
+  width: 150rem;
+  max-width: 94vw;
+  height: 88vh;
+  max-height: 88vh;
+  padding: 3.6rem 4rem 2.8rem;
+}
+
+.web-login .el-sub {
+  margin-top: 0.8rem;
+  font-size: 2.1rem;
+  color: var(--text-2);
+}
+
+.el-web {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 2.4rem;
+  border-radius: 1.2rem;
+  overflow: hidden;
+  background: #1b1e26;
+  box-shadow: 0 0 0 0.15rem rgba(255, 255, 255, 0.12);
+}
+
+.el-web.pointing .wp-cursor {
+  opacity: 1;
+}
+
+.el-web.loading .su-web-load {
+  opacity: 1;
+}
+
+.web-login .dlg-hints {
+  margin-top: 2rem;
+}
+
+/* Xbox Device Code + QR sign-in overlay (js/xbox.js). */
+.dialog.xbox-qr-dialog {
+  width: 82rem;
+  max-width: 90vw;
+  padding: 4.2rem 4.8rem 3.2rem;
+}
+
+.xq-body {
+  display: flex;
+  align-items: center;
+  gap: 4rem;
+  margin: 3.2rem 0 3.6rem;
+}
+
+.xq-qr {
+  flex: none;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1.2rem 3.2rem rgba(0, 0, 0, 0.35);
+}
+
+.xq-qr.loading {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.xq-qr.empty {
+  display: none;
+}
+
+.xq-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xq-spin {
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  border: 0.35rem solid rgba(255, 255, 255, 0.2);
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
+}
+
+.xq-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.xq-url {
+  font-size: 2.3rem;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.xq-code {
+  font-size: 4.8rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.xq-code:empty {
+  display: none;
+}
+
+.xq-status {
+  font-size: 2.1rem;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.xq-status.err {
+  color: #ff8e8e;
+}
+
+.xq-actions {
+  justify-content: flex-end;
+}
+
+/* ------------------------------------------------------------------ */
+/* PS5-style Avatar Picker                                             */
+/* ------------------------------------------------------------------ */
+.avp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 460;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 9, 16, 0.56);
+  animation: fadeIn 0.2s var(--ease);
+}
+
+.avp-panel {
+  width: 118rem;
+  max-width: 92vw;
+  height: 76rem;
+  max-height: 86vh;
+  display: grid;
+  grid-template-columns: 32rem 1fr;
+  gap: 3.6rem;
+  padding: 3.6rem 4rem;
+  border-radius: 2rem;
+  background: rgba(18, 22, 32, 0.92);
+  backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2.4rem 6rem rgba(0, 0, 0, 0.6);
+}
+
+.avp-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8rem;
+  padding-right: 2.4rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.avp-preview-av {
+  width: 22rem !important;
+  height: 22rem !important;
+  font-size: 8.4rem !important;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 1.4rem 3.8rem rgba(0, 0, 0, 0.55);
+}
+
+.avp-preview-name {
+  font-size: 2.8rem;
+  font-weight: 500;
+  color: #fff;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avp-preview-cap {
+  font-size: 1.9rem;
+  color: var(--text-3);
+}
+
+.avp-right {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.avp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.avp-title {
+  font-size: 3rem;
+  font-weight: 300;
+  color: #fff;
+}
+
+.avp-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  border-radius: 999px;
+  font-size: 1.8rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.avp-file-btn svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.avp-file-btn.focused {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.avp-tabs {
+  display: flex;
+  gap: 1.2rem;
+}
+
+.avp-tab {
+  padding: 0.9rem 2.2rem;
+  border-radius: 999px;
+  font-size: 1.9rem;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+}
+
+.avp-tab.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.avp-tab.focused {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.avp-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2rem;
+  padding: 1rem 1.4rem 1.4rem 0.6rem;
+  align-content: start;
+}
+
+.avp-grid::-webkit-scrollbar {
+  width: 0.6rem;
+}
+
+.avp-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.avp-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.avp-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+  overflow: visible;
+  display: grid;
+  place-items: center;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.avp-cell img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avp-cell.focused {
+  transform: scale(1.07);
+}
+
+.avp-cell.active {
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.avp-color-dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 3.8rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.avp-check {
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: #2f80ff;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(18, 22, 32, 0.95);
+}
+
+.avp-check svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.avp-hints {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.4rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* PS5 Trophy Pop-Up (1:1) & In-Place Expanded Trophy Detail Card     */
+/* Uses official PS5 PNGs from media/trophies/*.png                   */
+/* ------------------------------------------------------------------ */
+.toast.toast-trophy {
+  align-items: center;
+  width: 58.6rem;
+  min-width: 54rem;
+  max-width: 65.2rem;
+  min-height: 10.4rem;
+  padding: 1.5rem 2.6rem 1.5rem 1.9rem;
+  border-radius: 1.2rem;
+  background: rgba(36, 39, 45, 0.92);
+  backdrop-filter: blur(2.4rem);
+  box-shadow: 0 1.4rem 4rem rgba(0, 0, 0, 0.48), inset 0 0 0 0.08rem rgba(255, 255, 255, 0.07);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.toast.toast-trophy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+  transform: translateX(-130%);
+}
+
+.toast.toast-trophy.in::before {
+  animation: trophySheen 0.95s var(--ease-out) 0.18s forwards;
+}
+
+@keyframes trophySheen {
+  to { transform: translateX(130%); }
+}
+
+.toast-trophy-art {
+  position: relative;
+  flex: none;
+  width: 7.2rem;
+  height: 7.2rem;
+  margin-right: 2.1rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+
+.toast-trophy-art.fallback {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.toast-trophy-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.toast-trophy-art.fallback img.trophy-png {
+  width: 5.2rem;
+  height: 5.2rem;
+  object-fit: contain;
+}
+
+.toast-trophy .toast-text {
+  flex: 1 1 auto;
+  padding: 0;
+  margin-right: 2.4rem;
+}
+
+.toast-trophy-title {
+  display: flex;
+  align-items: center;
+  gap: 1.05rem;
+  font-size: 2.9rem;
+  font-weight: 400;
+  line-height: 3.7rem;
+  color: #fff;
+}
+
+.toast-trophy-title span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.tt-cup {
+  flex: none;
+  width: 3.3rem;
+  height: 3.3rem;
+  object-fit: contain;
+  filter: drop-shadow(0 0.2rem 0.45rem rgba(0, 0, 0, 0.5));
+}
+
+.toast-trophy .toast-sub {
+  margin-top: 0.25rem;
+  font-size: 2.4rem;
+  font-weight: 300;
+  line-height: 3.1rem;
+  color: rgba(255, 255, 255, 0.64);
+}
+
+html.font-sst .toast-trophy-title {
+  font-size: 2.85rem;
+}
+
+html.font-sst .toast-trophy .toast-sub {
+  font-size: 2.2rem;
+}
+
+.toast-trophy .toast-ps {
+  margin: 0 0 0 auto;
+  align-self: center;
+}
+
+.toast-trophy .toast-ps::after {
+  inset: 0.35rem;
+  box-shadow: 0 0 0 0.22rem rgba(255, 255, 255, 0.88);
+}
+
+.toast-trophy.ring .toast-ps::after {
+  opacity: 0.9;
+  transform: scale(1.26);
+  animation: psTrophyHalo 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) 0.16s infinite;
+}
+
+@keyframes psTrophyHalo {
+  0%, 100% {
+    opacity: 0.88;
+    transform: scale(1.26);
+  }
+  50% {
+    opacity: 0.52;
+    transform: scale(1.36);
+  }
+}
+
+/* PS5 Platinum Trophy 1:1 Emergence Sequence using official Platinum PNG */
+.toast.toast-trophy.grade-platinum {
+  background: rgba(36, 39, 45, 0.94);
+  box-shadow: 0 1.6rem 4.6rem rgba(0, 0, 0, 0.54), inset 0 0 0 0.08rem rgba(185, 232, 255, 0.16);
+}
+
+.toast.toast-trophy.grade-platinum::before {
+  background: linear-gradient(110deg, transparent 26%, rgba(165, 228, 255, 0.22) 50%, transparent 74%);
+}
+
+.toast.toast-trophy.grade-platinum.in::before {
+  animation: trophySheen 1.05s var(--ease-out) 1.55s forwards;
+}
+
+.toast-trophy-art.plat-stage {
+  overflow: visible;
+  perspective: 46rem;
+  background: transparent;
+}
+
+.plat-portal {
+  position: absolute;
+  left: 50%;
+  bottom: 0.55rem;
+  z-index: 1;
+  width: 6.4rem;
+  height: 2.1rem;
+  margin-left: -3.2rem;
+  border-radius: 50%;
+  border: 0.26rem solid rgba(235, 248, 255, 0.95);
+  background: radial-gradient(ellipse at center, rgba(160, 235, 255, 0.55) 0%, rgba(72, 185, 255, 0.18) 55%, transparent 80%);
+  box-shadow: 0 0 1.4rem rgba(130, 222, 255, 0.85), inset 0 0 0.9rem rgba(255, 255, 255, 0.65);
+  opacity: 0;
+  transform: scale(0.18);
+  pointer-events: none;
+}
+
+.toast.in .plat-portal {
+  animation: platPortalDisc 0.82s cubic-bezier(0.22, 0.8, 0.28, 1) 0.28s forwards;
+}
+
+@keyframes platPortalDisc {
+  0% { opacity: 0; transform: scale(0.18); }
+  26% { opacity: 1; transform: scale(1.06); }
+  65% { opacity: 0.72; transform: scale(1.16); }
+  100% { opacity: 0; transform: scale(0.85); }
+}
+
+.plat-cup-wrap {
+  position: relative;
+  z-index: 2;
+  width: 7.2rem;
+  height: 7.2rem;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform-style: preserve-3d;
+}
+
+.plat-cup-wrap img.plat-hero-cup {
+  width: 6.8rem;
+  height: 6.8rem;
+  object-fit: contain;
+  filter: drop-shadow(0 0.35rem 1rem rgba(62, 180, 255, 0.4));
+}
+
+.toast.in .plat-cup-wrap {
+  animation:
+    platTrophyRise 0.95s cubic-bezier(0.2, 0.85, 0.25, 1) 0.34s forwards,
+    platTrophyBloom 0.68s ease-out 1.52s forwards;
+}
+
+@keyframes platTrophyRise {
+  0% {
+    opacity: 0;
+    transform: translateY(2.7rem) scale(0.42) rotateY(-48deg);
+    clip-path: inset(0 0 58% 0);
+  }
+  24% {
+    opacity: 1;
+    transform: translateY(1.3rem) scale(0.76) rotateY(-28deg);
+    clip-path: inset(0 0 24% 0);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-0.22rem) scale(1.04) rotateY(-6deg);
+    clip-path: inset(0 0 0% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateY(0deg);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes platTrophyBloom {
+  0% { filter: brightness(1.04) saturate(1); }
+  34% { filter: brightness(2.65) saturate(0.18) drop-shadow(0 0 1.4rem rgba(255, 255, 255, 0.98)); }
+  100% { filter: brightness(1.04) saturate(1) drop-shadow(0 0.3rem 0.9rem rgba(72, 195, 255, 0.34)); }
+}
+
+.plat-orbit {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 3;
+  width: 6.8rem;
+  height: 2.6rem;
+  margin: -1.3rem 0 0 -3.4rem;
+  border-radius: 50%;
+  border: 0.18rem solid rgba(225, 248, 255, 0.95);
+  border-left-color: transparent;
+  border-bottom-color: rgba(110, 215, 255, 0.55);
+  box-shadow: 0 0 0.9rem rgba(110, 215, 255, 0.85);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toast.in .plat-orbit-a {
+  animation: platOrbitA 0.88s cubic-bezier(0.22, 0.72, 0.28, 1) 0.68s forwards;
+}
+
+.toast.in .plat-orbit-b {
+  animation: platOrbitB 0.88s cubic-bezier(0.22, 0.72, 0.28, 1) 0.78s forwards;
+}
+
+@keyframes platOrbitA {
+  0% { opacity: 0; transform: rotate(-34deg) scale(0.42); }
+  30% { opacity: 0.95; transform: rotate(-28deg) scale(1.04); }
+  75% { opacity: 0.75; transform: rotate(-20deg) scale(1.16); }
+  100% { opacity: 0; transform: rotate(-12deg) scale(1.3); }
+}
+
+@keyframes platOrbitB {
+  0% { opacity: 0; transform: rotate(34deg) scale(0.42); }
+  30% { opacity: 0.95; transform: rotate(28deg) scale(1.04); }
+  75% { opacity: 0.75; transform: rotate(20deg) scale(1.16); }
+  100% { opacity: 0; transform: rotate(12deg) scale(1.3); }
+}
+
+.plat-bloom {
+  position: absolute;
+  inset: -0.9rem;
+  z-index: 4;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(210, 242, 255, 0.68) 38%, rgba(80, 190, 255, 0) 72%);
+  opacity: 0;
+  transform: scale(0.32);
+  pointer-events: none;
+}
+
+.toast.in .plat-bloom {
+  animation: platBloomBurst 0.66s ease-out 1.52s forwards;
+}
+
+@keyframes platBloomBurst {
+  0% { opacity: 0; transform: scale(0.32); }
+  34% { opacity: 0.92; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+
+.plat-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.plat-sparks i {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 0.48rem;
+  height: 0.48rem;
+  margin: -0.24rem;
+  border-radius: 50%;
+  background: #effaff;
+  box-shadow: 0 0 0.75rem rgba(130, 224, 255, 0.98);
+  opacity: 0;
+}
+
+.plat-sparks i:nth-child(1) { --tx: -3.1rem; --ty: -2.0rem; --d: 0.72s; }
+.plat-sparks i:nth-child(2) { --tx: 3.0rem;  --ty: -2.3rem; --d: 0.78s; }
+.plat-sparks i:nth-child(3) { --tx: -2.9rem; --ty: 1.6rem;  --d: 0.86s; }
+.plat-sparks i:nth-child(4) { --tx: 3.2rem;  --ty: 1.4rem;  --d: 0.82s; }
+.plat-sparks i:nth-child(5) { --tx: -1.1rem; --ty: -3.2rem; --d: 0.92s; }
+.plat-sparks i:nth-child(6) { --tx: 1.5rem;  --ty: -3.0rem; --d: 0.75s; }
+.plat-sparks i:nth-child(7) { --tx: -1.6rem; --ty: 2.5rem;  --d: 0.96s; }
+.plat-sparks i:nth-child(8) { --tx: 1.8rem;  --ty: 2.4rem;  --d: 0.88s; }
+
+.toast.in .plat-sparks i {
+  animation: platSparkFloat 0.88s ease-out var(--d, 0.75s) forwards;
+}
+
+@keyframes platSparkFloat {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.25); }
+  26% { opacity: 1; transform: translate(calc(var(--tx) * 0.48), calc(var(--ty) * 0.48)) scale(1.15); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.15); }
+}
+
+body.reduce-motion .plat-cup-wrap {
+  opacity: 1;
+  animation: none !important;
+}
+
+body.reduce-motion .plat-portal,
+body.reduce-motion .plat-orbit,
+body.reduce-motion .plat-bloom,
+body.reduce-motion .plat-sparks {
+  display: none;
+}
+
+/* Expanded PS5 Trophy Detail Card (top-right, unfolds in place) */
+.td-overlay {
+  z-index: 920;
+  background: rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+
+.td-overlay.open {
+  opacity: 1;
+}
+
+.td-overlay.closing {
+  opacity: 0;
+  transition: opacity 0.18s var(--ease);
+}
+
+.td-card {
+  position: fixed;
+  top: calc(var(--chrome) + 2.93rem);
+  right: 3.26rem;
+  width: 58.6rem;
+  max-width: calc(100vw - 6.5rem);
+  border-radius: 1.2rem;
+  overflow: hidden;
+  background: rgba(36, 39, 45, 0.96);
+  backdrop-filter: blur(2.6rem);
+  box-shadow: 0 2.2rem 7rem rgba(0, 0, 0, 0.62), inset 0 0 0 0.08rem rgba(255, 255, 255, 0.08);
+  transform-origin: top right;
+  transition: opacity 0.18s var(--ease), transform 0.2s var(--ease);
+}
+
+.td-overlay.closing .td-card {
+  opacity: 0;
+  transform: translateY(-0.6rem) scaleY(0.96);
+}
+
+.td-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding: 1.5rem 2.6rem 1.5rem 1.9rem;
+  pointer-events: none;
+}
+
+.td-ghost .plat-cup-wrap { opacity: 1; }
+.td-ghost .plat-portal,
+.td-ghost .plat-orbit,
+.td-ghost .plat-bloom,
+.td-ghost .plat-sparks { display: none; }
+.td-ghost .toast-text { flex: 1 1 auto; padding: 0; margin-right: 2.4rem; }
+.td-ghost .toast-ps { margin: 0 0 0 auto; align-self: center; }
+
+.td-inner {
+  padding: 2.8rem 3.2rem 3.2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.td-head {
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+}
+
+.td-art {
+  flex: none;
+  width: 9.6rem;
+  height: 9.6rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+
+.td-art.fallback {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.td-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.td-art.fallback img.trophy-png {
+  width: 6.4rem;
+  height: 6.4rem;
+  object-fit: contain;
+}
+
+.td-title-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+}
+
+.td-title-row .tt-cup {
+  width: 3.6rem;
+  height: 3.6rem;
+}
+
+.td-name {
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.td-desc {
+  margin-top: 2.4rem;
+  font-size: 2.45rem;
+  font-weight: 300;
+  line-height: 1.48;
+  color: rgba(255, 255, 255, 0.92);
+  word-break: break-word;
+}
+
+.td-rarity {
+  margin-top: 1.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2.05rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.td-rarity-png {
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  object-fit: contain;
+}
+
+.td-prog {
+  margin-top: 2.4rem;
+}
+
+.td-prog-label {
+  font-size: 2.25rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.td-prog-row {
+  margin-top: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.td-game-art {
+  flex: none;
+  width: 6.6rem;
+  height: 6.6rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-3);
+  font-size: 3rem;
+}
+
+.td-game-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.td-pct {
+  font-size: 3rem;
+  font-weight: 300;
+  color: #fff;
+}
+
+.td-btn {
+  position: relative;
+  width: 100%;
+  height: 6.8rem;
+  margin-top: 3rem;
+  border-radius: 3.4rem;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 2.6rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  transition: background 0.16s var(--ease), color 0.05s steps(1, end), box-shadow 0.16s var(--ease);
+  --fx-r: 3.4rem;
+  --fx-gap: 0.42rem;
+}
+
+.td-btn.focused {
+  background: #f0f1f4;
+  color: #141414;
+  box-shadow: 0 0 0 0.28rem rgba(36, 39, 45, 0.95), 0 0 0 0.52rem rgba(255, 255, 255, 0.88);
+}
+
+.td-btn::before {
+  transform: none;
+}

@@ -1,0 +1,58 @@
+node_modules/
+dist/
+
+# Built from main/native/syshelper.cs by scripts/build-native.js
+main/native/syshelper.exe
+
+# libVIIPER (DualSenseClient/VIIPER release), fetched by scripts/fetch-libviiper.js
+main/native/libVIIPER.dll
+main/native/libVIIPER-licenses.txt
+
+# Concentus (Opus codec, NuGet), fetched by scripts/fetch-concentus.js
+main/native/Concentus.dll
+main/native/Concentus-license.txt
+
+*.log
+.DS_Store
+Thumbs.db
+
+# PlayStation SST typeface (Sony / Monotype licence) - local use only, never publish
+sstfont/
+renderer/fonts/sst/
+
+# PS5 system icons, made by scripts/ps5-icons.js from a firmware dump (Sony) - local use only, never publish
+renderer/js/ps5icons.js
+
+# Tauri build output
+src-tauri/target/
+src-tauri/gen/
+
+# PS5 system sounds and music, made by scripts/ps5-sounds.js from a firmware dump (Sony) - local use only, never publish
+renderer/sounds/ps5/
+
+# PS5 Explore backgrounds, made by scripts/ps5-backgrounds.js from a firmware dump (Sony) - local use only, never publish
+renderer/media/ps5/
+
+# PS5 background light textures, made by scripts/ps5-light.js from the ShellUI program (Sony) - local use only, never publish
+renderer/media/ps5light/
+# PS5 30th Anniversary design art, made by scripts/ps5-themes.js from a firmware dump (Sony) - local use only, never publish
+renderer/media/ps5theme/
+# The PS5 focus ring's noise texture, made by scripts/ps5-focus.js from a firmware dump (Sony) - local use only, never publish
+renderer/media/ps5focus/
+# The PS5 cold boot's PS button movie and particle textures, made by scripts/ps5-boot.js from a firmware dump (Sony) - local use only, never publish
+renderer/media/ps5boot/
+
+# Local tools and notes - not published
+/AGENTS.md
+/docs/announcements/
+simulate/
+docs/ps5-parity.md
+
+# The SteamGridDB proxy (Cloudflare Worker, see src-tauri/src/sgdb.rs) - kept out of the repo
+cloudflare/sgdb-proxy/
+
+# Large Media Player native DLL (>100MB GitHub limit)
+src-tauri/libmpv-2.dll
+node_modules/
+dist/
+src-tauri/target/

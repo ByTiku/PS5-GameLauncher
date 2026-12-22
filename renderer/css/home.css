@@ -1,0 +1,3559 @@
+/* ------------------------------------------------------------------ */
+/* Top bar                                                             */
+/* ------------------------------------------------------------------ */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* Right: the clock ends 8.8rem from the edge, as on the PS5 (measured from a screenshot). */
+  padding: 0 8.45rem 0 7.4rem;
+  z-index: 5;
+  transition: opacity calc(0.45s * var(--spd)) var(--ease), transform calc(0.55s * var(--spd)) var(--ease-out);
+}
+
+
+.tb-tabs {
+  display: flex;
+  /* "Media" starts 8.6rem after "Games", as on the PS5 (the names stay where
+     they were with the measured ring below). */
+  gap: 4.96rem;
+  margin-left: 0.83rem;
+}
+
+/* The focused tab's ring, measured on a PS5 screenshot: 14.3 x 7.6rem round
+   "Games", square-ish corners (0.4rem), 1.45rem from the name on either side. */
+.tb-tab {
+  font-size: 3.7rem;
+  font-weight: 400;
+  color: var(--text-3);
+  height: 7.04rem;
+  padding: 0 1.17rem;
+  align-items: center;
+  border-radius: 0.4rem;
+  letter-spacing: 0.005em;
+  transition: color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+
+.tb-tab.active {
+  color: #fff;
+}
+
+/* The name, plain and as when selected, stacked in one cell (see home.js).
+   Only the PlayStation font gives the selected name its own weight; there
+   the two cross-fade, the incoming one first and the outgoing one after it,
+   so the text never thins out halfway. */
+.tb-tab {
+  display: inline-grid;
+}
+
+.tb-tab-name {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+
+.tb-tab-name.sel {
+  display: none;
+}
+
+html.font-sst .tb-tab-name.sel {
+  display: inline;
+}
+
+html.font-sst .tb-tab-name {
+  transition: opacity 0.15s var(--ease) 0.1s;
+}
+
+html.font-sst .tb-tab-name.sel,
+html.font-sst .tb-tab.active .tb-tab-name:not(.sel) {
+  opacity: 0;
+}
+
+html.font-sst .tb-tab.active .tb-tab-name.sel {
+  opacity: 1;
+}
+
+html.font-sst .tb-tab.active .tb-tab-name.sel,
+html.font-sst .tb-tab:not(.active) .tb-tab-name:not(.sel) {
+  transition-delay: 0s;
+}
+
+.tb-tab.focused {
+  color: #fff;
+}
+
+/* PS5 measurements: icon and avatar centres 10.4rem apart and all on one
+   line, 6.2rem from the top; 11.8rem from the avatar's centre to the clock. */
+.tb-right {
+  display: flex;
+  align-items: center;
+  gap: 4.4rem;
+  position: relative;
+  top: 0.25rem;
+}
+
+.tb-icon {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 3.65rem;
+  color: #fff;
+  /* Keep the resting state on the same transform layer as the hover zoom.
+     Dropping to transform:none can snap SVG edges when focus leaves. */
+  transform: scale(1);
+  will-change: transform;
+  transition: background 0.25s, box-shadow 0.25s, transform 0.25s var(--ease);
+}
+
+/* Selected icon inverts (light disc, dark glyph), like the quick menu. */
+.tb-icon.focused {
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #e6e7ea 55%, #c9cbd0 100%);
+  color: #16181d;
+  box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.45);
+  transform: scale(1.06);
+}
+
+/* The profile picture keeps its own colours and gets the ring instead. */
+.tb-icon.tb-profile.focused {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: var(--ring);
+}
+
+.tb-avatar {
+  width: 4.7rem;
+  height: 4.7rem;
+  font-size: 4.7rem;
+  box-shadow: 0 0 0 0.12rem rgba(255, 255, 255, 0.7);
+}
+
+.tb-profile {
+  position: relative;
+}
+
+/* As wide as "8:06 PM" at least: SST's digits aren't all the same width, so
+   without it the icons would shift with the time. */
+.tb-clock {
+  font-size: 3.65rem;
+  font-weight: 300;
+  min-width: 13.8rem;
+  margin-left: 4.3rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  top: -0.15rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* A 30th Anniversary design's band across the top (System › Appearance, */
+/* js/views/home.js updateBanner), placed as the PS5's HomeBanner: from  */
+/* the top left, its 1080p screen's width, behind the bar and the tiles. */
+/* ------------------------------------------------------------------ */
+.home-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: var(--ar, 3.2);
+  background: top left / 100% 100% no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease), translate calc(0.5s * var(--spd)) var(--ease-out);
+}
+
+.home-banner.on {
+  opacity: 1;
+}
+
+/* Down to the cards or Explore's widgets: up until only its last 16.6rem
+   would be left (the top bar's 12.6 and 4 more), and out. */
+.home-view.scrolled .home-banner.on,
+.home-view.explore-deep .home-banner.on {
+  opacity: 0;
+  translate: 0 calc(16.6rem - 100%);
+}
+
+/* At start-up it comes in with the top bar. */
+.home-view.boot-in .home-banner,
+.home-view.boot-ring:not(.boot-top) .home-banner {
+  opacity: 0;
+}
+
+.home-view.boot-top .home-banner.on {
+  animation: fadeIn var(--boot-slow-dur, 0.75s) var(--boot-slow, var(--ease)) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroller (moves up when the cards are focused)                       */
+/* ------------------------------------------------------------------ */
+.home-scroller {
+  position: absolute;
+  inset: 0;
+  /* The PS5's default move, 0.3 s Blast (fitted to its video of going down
+     a game's page, 2026-12-04; PUI DefaultAnimationDuration). */
+  transition: transform calc(0.3s * var(--spd)) var(--ease-out);
+}
+
+/* Down from a tile to its Play button (zone 'actions'), as on the PS5: the
+   page rises 15rem (the cards row comes up from below), the top bar and the
+   other tiles go up and out, and the tile itself shrinks into the top-left
+   corner with its name beside it (.game-head, flown there by home.js). */
+.home-view.hub-deep .home-scroller {
+  transform: translateY(-15rem);
+}
+
+.home-view.scrolled .home-scroller {
+  transform: translateY(-57.25rem);
+}
+
+.home-view.scrolled .hub-main,
+.home-view.scrolled .hr-row1 {
+  transition: opacity 0.25s var(--ease);
+}
+
+.home-view.scrolled .hub-logo-wrap {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+}
+
+.home-view.cards-deep .hub-main,
+.home-view.cards-deep .game-head,
+.home-view.cards-deep .hr-row1 {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.home-view.scrolled .topbar {
+  opacity: 0;
+  transform: translateY(-4rem);
+}
+
+/* ------------------------------------------------------------------ */
+/* Carousel                                                            */
+/* ------------------------------------------------------------------ */
+.carousel {
+  position: absolute;
+  top: 12.6rem;
+  left: 0;
+  right: 0;
+  height: 17rem;
+  transition: opacity 0.17s var(--ease), transform 0.17s var(--ease);
+}
+
+.carousel.switching,
+.tile-title.switching {
+  opacity: 0;
+  transform: translateX(-3rem);
+}
+
+.carousel.tab-in .tile-inner {
+  animation: tileIn calc(0.55s * var(--spd)) var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 30ms);
+}
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16.8rem;
+  height: 16.8rem;
+  transform-origin: 0 0;
+  transition: transform calc(0.42s * var(--spd)) var(--ease-out), opacity calc(0.3s * var(--spd)) var(--ease);
+  cursor: pointer;
+}
+
+.tile.off {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Corners as the PS5's game row (NPXS40002): 16 px on a 106 px tile, so
+   25.4 px on the focused one (the tiles are 168 px here, scaled down). */
+.tile-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.536rem;
+  overflow: hidden;
+  background: rgba(30, 33, 42, 0.8);
+  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.3s var(--ease), filter 0.3s;
+}
+
+.tile.sel .tile-inner {
+  box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.55);
+}
+
+.tile.focused .tile-inner {
+  box-shadow: 0 0 0 0.38rem #fff, 0 0 3.4rem rgba(255, 255, 255, 0.28), 0 1.6rem 4rem rgba(0, 0, 0, 0.55);
+}
+
+.carousel.tab-in .tile .tile-inner.press {
+  animation: tileIn calc(0.55s * var(--spd)) var(--ease-out) backwards,
+    tilePress 0.32s var(--ease) !important;
+  animation-delay: calc(var(--i) * 30ms), 0s !important;
+}
+
+/* Start at rest so returning to an already enlarged tile does not snap smaller. */
+.tile-inner.press {
+  animation: tilePress 0.32s var(--ease) !important;
+}
+
+@keyframes tilePress {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(0.93); }
+}
+
+@keyframes tileIn {
+  from { opacity: 0; translate: 14rem 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Boot build-in (HomeView.playBootIntro, NPXS40002's startup animation):
+   everything but the tiles waits, then the top bar comes down 2rem, the
+   title fades in and the hub comes up 2rem, each on the PS5's SLOW spring
+   (--boot-slow, set by the intro). */
+.home-view.boot-in .topbar,
+.home-view.boot-in .tile-title,
+.home-view.boot-in .hub {
+  opacity: 0;
+  transition: none;
+}
+
+.home-view.boot-in .tile::before,
+.home-view.boot-in .tile::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+.home-view.boot-ring:not(.boot-top) .topbar,
+.home-view.boot-ring:not(.boot-title) .tile-title,
+.home-view.boot-ring:not(.boot-hub) .hub {
+  opacity: 0;
+}
+
+.home-view.boot-top .topbar {
+  animation: bootTopIn var(--boot-slow-dur, 0.75s) var(--boot-slow, var(--ease-out)) both;
+}
+
+.home-view.boot-title .tile-title {
+  animation: fadeIn var(--boot-slow-dur, 0.5s) var(--boot-slow, var(--ease)) both;
+}
+
+.home-view.boot-hub .hub {
+  animation: bootHubIn var(--boot-slow-dur, 0.75s) var(--boot-slow, var(--ease-out)) both;
+}
+
+@keyframes bootTopIn {
+  from { opacity: 0; transform: translateY(-2rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bootHubIn {
+  from { opacity: 0; transform: translateY(2rem); }
+  to { opacity: 1; transform: none; }
+}
+
+.tile-running {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: rgba(15, 20, 30, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+}
+
+.tile-running::after {
+  content: '';
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-left: 0.14rem;
+  background: #ffffff;
+  clip-path: polygon(18% 10%, 88% 50%, 18% 90%);
+}
+
+/* Tile art --------------------------------------------------------- */
+.tile-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tile-art img,
+.tile-art canvas {
+  display: block;
+}
+
+.tile-art.cover .ta-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile-art.cover.pos-top .ta-img {
+  object-position: center 18%;
+}
+
+.tile-art.composite .ta-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.15);
+}
+
+.tile-art.composite .ta-shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 70% at 50% 60%, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.1) 70%);
+}
+
+.tile-art.composite .ta-logo {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 14%;
+  bottom: 14%;
+  width: 82%;
+  height: 72%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.3rem 0.8rem rgba(0, 0, 0, 0.7));
+}
+
+.tile-art.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.4rem;
+  text-align: center;
+}
+
+.tile-art.placeholder .ph-icon {
+  width: 4.8rem;
+  height: 4.8rem;
+  image-rendering: auto;
+  filter: drop-shadow(0 0.4rem 0.8rem rgba(0, 0, 0, 0.4));
+}
+
+.tile-art.placeholder .ph-name {
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.15;
+  max-height: 6.6rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  text-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.4);
+}
+
+.tile-art.special {
+  display: grid;
+  place-items: center;
+  font-size: 7.4rem;
+  color: #fff;
+}
+
+.library-art {
+  background: linear-gradient(160deg, rgba(64, 70, 86, 0.95), rgba(28, 31, 40, 0.95));
+}
+
+.media-art {
+  background: linear-gradient(150deg, #0d9488, #1e3a8a);
+}
+
+.tile-art.special.app-art {
+  overflow: hidden;
+  padding: 0;
+}
+
+.tile-art.special.app-art .ta-app-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.youtube-art {
+  background: #ececec;
+}
+
+.browser-art {
+  background: #0a1428;
+}
+
+/* Console Browser & YouTube View ------------------------------------- */
+.browser-view.active {
+  display: flex;
+  flex-direction: column;
+  background: #0a0d14;
+}
+
+body.hide-cursor .browser-view.active,
+body.hide-cursor .browser-view.active * {
+  cursor: default !important;
+}
+
+.br-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 6.4rem;
+  padding: 0 2.4rem;
+  background: rgba(16, 20, 30, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  transition: height 0.2s ease;
+}
+
+.browser-view.is-youtube .br-bar {
+  display: none;
+}
+
+.browser-view.is-youtube .br-fwd,
+.browser-view.is-youtube .br-url,
+.browser-view.is-youtube .br-bookmarks {
+  display: none;
+}
+
+.browser-view:not(.is-youtube) .br-yt-badge,
+.browser-view:not(.is-youtube) .br-switch {
+  display: none;
+}
+
+.br-yt-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-right: auto;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.br-yt-ic svg {
+  width: 2.2rem;
+  height: 2.2rem;
+  color: #ef4444;
+}
+
+.br-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3.8rem;
+  min-width: 3.8rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.4rem;
+}
+
+.browser-view.is-youtube .br-btn {
+  height: 3.2rem;
+  min-width: 3.2rem;
+}
+
+.br-btn svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.br-url {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 3.8rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.br-url-ic svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  opacity: 0.75;
+}
+
+.br-url-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.br-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0d14;
+}
+
+.br-spinner {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
+}
+
+.add-art {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  backdrop-filter: blur(1rem);
+}
+
+.tile-art.special svg {
+  width: 0.62em;
+  height: 0.62em;
+  stroke-width: 1.4;
+}
+
+/* Title beside the selected tile ------------------------------------ */
+.tile-title {
+  position: absolute;
+  left: 36.6rem;
+  top: 25.4rem;
+  right: 8rem;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font-size: 3rem;
+  font-weight: 400;
+  white-space: nowrap;
+  transition: opacity 0.17s var(--ease), transform 0.17s var(--ease);
+}
+
+.tile-title .badge {
+  flex: none;
+}
+
+.tile-title .tt-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.5);
+}
+
+.tile-title.swap {
+  animation: titleSwap calc(0.45s * var(--spd)) var(--ease-out);
+}
+
+@keyframes titleSwap {
+  from { opacity: 0; transform: translateX(-1.6rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hub (hero content + cards)                                          */
+/* ------------------------------------------------------------------ */
+.hub {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hub > * {
+  pointer-events: auto;
+}
+
+.hub-main {
+  position: absolute;
+  left: 17.4rem;
+  right: 10rem;
+  top: 33rem;
+  height: 58rem;
+}
+
+.hub-main.enter .hub-logo-wrap {
+  animation: logoIn calc(0.7s * var(--spd)) var(--ease-out) backwards;
+}
+
+.hub-main.enter .hub-desc {
+  animation: fadeUp calc(0.6s * var(--spd)) var(--ease-out) 0.08s backwards;
+}
+
+.hub-main.enter .hub-stats {
+  animation: fadeIn calc(0.6s * var(--spd)) var(--ease-out) 0.12s backwards;
+}
+
+@keyframes logoIn {
+  from { opacity: 0; transform: translateX(-3rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.hub-logo-wrap {
+  height: 22rem;
+  width: 64rem;
+  display: flex;
+  align-items: flex-end;
+  transform-origin: left bottom;
+}
+
+.hub-logo {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 0.6rem 2rem rgba(0, 0, 0, 0.55));
+}
+
+.hub-title {
+  font-size: 6.6rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0.4rem 2.4rem rgba(0, 0, 0, 0.6);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hub-title.big {
+  font-size: 8rem;
+  font-weight: 300;
+}
+
+.hub-desc {
+  margin-top: 3rem;
+  max-width: 82rem;
+  font-size: 2.5rem;
+  line-height: 1.45;
+  color: var(--text-2);
+  text-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.6);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3.6rem;
+}
+
+.hub-desc.dim {
+  color: var(--text-3);
+}
+
+.hub-actions {
+  position: absolute;
+  left: 0;
+  top: 49rem;
+  display: flex;
+  gap: 1.8rem;
+  align-items: center;
+}
+
+.hub-btn {
+  height: 7.2rem;
+  padding: 0 4.2rem;
+  border-radius: 3.6rem;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font-size: 2.6rem;
+  font-weight: 500;
+  background: rgba(30, 32, 40, 0.74);
+  backdrop-filter: blur(1.4rem);
+  color: #fff;
+  transition: background 0.25s var(--ease), color 0.035s steps(1, end), box-shadow 0.25s var(--ease), transform 0.3s var(--ease-out);
+}
+
+.hub-btn svg {
+  width: 2.8rem;
+  height: 2.8rem;
+}
+
+.hub-btn.primary {
+  min-width: 33rem;
+  justify-content: center;
+}
+
+.hub-btn.round {
+  width: 7.2rem;
+  padding: 0;
+  justify-content: center;
+}
+
+.hub-btn.focused {
+  background: #fff;
+  color: #0b0c10;
+  box-shadow: 0 0 0 0.32rem rgba(255, 255, 255, 0.45), 0 1rem 3rem rgba(0, 0, 0, 0.45);
+  transform: scale(1.04);
+}
+
+.hub-stats {
+  position: absolute;
+  right: 0;
+  top: 49rem;
+  height: 7.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.pill.running {
+  color: #b9f7cd;
+}
+
+.pill .dot {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 1rem var(--green);
+}
+
+/* Cards rows (PS5 3-tier Hub: Row 1 quick cards · Media 16:9 · Game Info) -- */
+.hub-cards {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 95.8rem;
+  height: 64rem;
+  overflow: hidden;
+  padding: 1.6rem 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 90%, transparent 100%);
+  transition: opacity 0.4s var(--ease);
+}
+
+.hub-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3.4rem;
+  will-change: transform;
+  transition: transform calc(0.45s * var(--spd)) var(--ease-out);
+}
+
+.hub-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.hub-row-head {
+  padding-left: 17.4rem;
+  display: flex;
+  align-items: baseline;
+  gap: 1.2rem;
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.55);
+}
+
+.hub-row-head em {
+  font-style: normal;
+  font-size: 1.9rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.hub-cards-track {
+  display: flex;
+  gap: 3rem;
+  padding-left: 17.4rem;
+  padding-right: 17.4rem;
+  will-change: transform;
+  transition: transform calc(0.45s * var(--spd)) var(--ease-out);
+}
+
+.home-view:not(.scrolled) .hub-cards {
+  opacity: 0.85;
+}
+
+.hub-card {
+  flex: none;
+  width: 50.4rem;
+  height: 17.2rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(45deg, rgba(48, 52, 58, 0.78) 0%, rgba(24, 27, 35, 0.88) 68%);
+  backdrop-filter: blur(1.6rem);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  padding: 1.8rem 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow: hidden;
+  position: relative;
+  transition: box-shadow 0.25s var(--ease), transform 0.35s var(--ease-out), background 0.25s, border-color 0.25s;
+  animation: fadeUp 0.5s var(--ease-out) backwards;
+}
+
+.hub-card.focused {
+  box-shadow: var(--ring);
+  transform: scale(1.02);
+  background: linear-gradient(45deg, rgba(58, 63, 72, 0.88) 0%, rgba(30, 34, 44, 0.94) 68%);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hr-media .hub-card {
+  width: 37rem;
+  height: 21rem;
+  padding: 0;
+  border-radius: 1.4rem;
+  background: rgba(18, 21, 29, 0.86);
+}
+
+.card-media-item .shot-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  border-radius: inherit;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.card-media-item.focused .shot-bg {
+  transform: scale(1.03);
+}
+
+.card-media-item .shot-idx {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1rem;
+  padding: 0.25rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+
+.card-media-item.focused .shot-idx,
+.card-media-item:hover .shot-idx {
+  opacity: 1;
+}
+
+.hr-info .hub-card {
+  width: 52rem;
+  height: 37.5rem;
+  padding: 2.4rem 2.8rem;
+  gap: 1.4rem;
+  border-radius: 1.2rem;
+  background: rgba(18, 21, 29, 0.82);
+}
+
+/* Row 1 Activity & Friends cards */
+.hp-top,
+.hf-top {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.hp-top svg,
+.hf-top svg {
+  width: 3.1rem;
+  height: 3.1rem;
+  color: rgba(255, 255, 255, 0.86);
+  flex: none;
+}
+
+.hf-ic {
+  width: 3.6rem;
+  height: 3.6rem;
+  object-fit: contain;
+  flex: none;
+  display: block;
+}
+
+.hp-title,
+.hf-title {
+  margin-top: auto;
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: #fff;
+  position: relative;
+  z-index: 1;
+}
+
+.hp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hp-stats > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.hp-stats b {
+  font-size: 2.05rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.96);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hp-stats em {
+  font-style: normal;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hf-big {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 15.6rem;
+  width: auto;
+  object-fit: contain;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.hf-avs {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.4rem;
+}
+
+.hf-av {
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin-left: -0.7rem;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2px solid #1b1f29;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.hf-av:first-child {
+  margin-left: 0;
+}
+
+.hf-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-friends .hf-sub {
+  flex: none;
+  height: 4rem;
+  min-height: 4rem;
+  font-size: 1.9rem;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  z-index: 1;
+}
+
+.card-friends.has-playing .hf-sub {
+  color: #a7f3d0;
+}
+
+.about-text-full {
+  font-size: 2rem;
+  line-height: 1.52;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 9;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.kv-sep {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0.2rem 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 2.4rem;
+  font-weight: 600;
+}
+
+.card-head svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--text-2);
+}
+
+.card-head em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--text-3);
+  font-size: 2rem;
+}
+
+.card-foot {
+  margin-top: auto;
+  font-size: 1.9rem;
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.card-foot svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.stats3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.stats3 > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.stats3 b {
+  font-size: 4rem;
+  font-weight: 300;
+  white-space: nowrap;
+}
+
+.stats3 span {
+  font-size: 1.8rem;
+  color: var(--text-3);
+}
+
+.about-text {
+  font-size: 2rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  flex: 1;
+}
+
+.shot {
+  border-radius: 0.8rem;
+  background-size: cover;
+  background-position: center;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem 2.4rem;
+  font-size: 1.95rem;
+}
+
+.kv dt {
+  color: var(--text-3);
+}
+
+.kv dd {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kv.big {
+  font-size: 2.1rem;
+  margin-top: 2rem;
+}
+
+.kv.big dd {
+  white-space: normal;
+  word-break: break-all;
+}
+
+.mini-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+  margin-top: 1.2rem;
+}
+
+.mini-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mini-tile .ph-name {
+  font-size: 1.2rem;
+}
+
+/* Now playing (Media tab) ------------------------------------------- */
+.np-head {
+  width: 120rem;
+  align-items: center;
+  gap: 4rem;
+}
+
+.np-cover {
+  flex: none;
+  width: 22rem;
+  height: 22rem;
+  border-radius: 1.4rem;
+  object-fit: cover;
+  box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.6);
+}
+
+.np-cover.empty {
+  display: grid;
+  place-items: center;
+  font-size: 9rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-3);
+}
+
+.np-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.np-app {
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.np-title {
+  font-size: 6rem;
+  font-weight: 600;
+  /* Leave room for descenders inside the two-line clipping box. */
+  line-height: 1.3;
+  /* Apply the shadow after line-clamp clipping so its edges stay soft. */
+  filter: drop-shadow(0 0.4rem 2.4rem rgba(0, 0, 0, 0.5));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.np-artist {
+  font-size: 2.8rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.np-progress {
+  margin-top: 4rem;
+  width: 86rem;
+  display: grid;
+  grid-template-columns: 7rem 1fr 7rem;
+  align-items: center;
+  gap: 2rem;
+  font-size: 2rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.np-progress .np-t1 {
+  text-align: right;
+}
+
+.np-bar .ps-slider {
+  cursor: pointer;
+}
+
+/* ---- Focus ring integration ---------------------------------- */
+/* (The tabs' ring: measured on the PS5, see .tb-tab above.) */
+.tb-tab {
+  position: relative;
+  --fx-r: 0.4rem;
+  --fx-gap: 0rem;
+}
+
+.tb-tab.focused {
+  box-shadow: none;
+}
+
+.tb-icon {
+  --fx-r: 3rem;
+  --fx-gap: 0.3rem;
+}
+
+.tb-icon.focused {
+  box-shadow: none;
+}
+
+/* Let the ring follow the button's hover scale. Its shared 1.05 -> 1
+   animation otherwise shrinks against the growing button, with different
+   durations, and changes the masked edge's rasterization as it settles.
+   (No fade of its own: ui/focusfx.js times it, and it goes at once.) */
+.topbar .fx::before {
+  transform: none;
+}
+
+.tb-online {
+  position: absolute;
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0.1rem 0.3rem rgba(0, 0, 0, 0.35);
+  /* centred on the avatar's edge, down and to the right */
+  left: calc(50% + 1.24rem);
+  top: calc(50% + 1.21rem);
+}
+
+.tile {
+  --fx-r: 2.536rem;
+  --fx-gap: 0.5rem;
+}
+
+.tile.focused .tile-inner {
+  box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.55);
+}
+
+/* Its own layer, so the text doesn't snap a pixel down when the focus zoom ends. */
+.hub-btn {
+  position: relative;
+  will-change: transform;
+  --fx-r: 3.6rem;
+  --fx-gap: 0.4rem;
+}
+
+.hub-btn.focused {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+}
+
+.hub-card {
+  overflow: visible;
+  --fx-r: 1.6rem;
+}
+
+.hub-card > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.hub-card.focused {
+  box-shadow: none;
+}
+
+.hub-cards {
+  padding: 1.6rem 0;
+}
+
+.tile-art {
+  border-radius: inherit;
+}
+
+/* Game Library, Explore and Steam Store tiles, as the PS5's (measured from a
+   screenshot): a dark see-through square, the art behind it at about 40% (no
+   blur, no edge), and its glyph half the tile wide, in a light grey. */
+.tile-library .tile-inner,
+.tile-explore .tile-inner,
+.tile-store .tile-inner {
+  background: rgba(8, 9, 12, 0.62);
+}
+
+.library-art,
+.explore-art,
+.store-art {
+  background: transparent;
+  color: #dedddc;
+}
+
+.tile-art.library-art svg,
+.tile-art.explore-art svg,
+.tile-art.store-art svg {
+  width: 54.5%;
+  height: 54.5%;
+}
+
+/* ------------------------------------------------------------------ */
+/* PS5 game screen on Home: logo, Play / … and Row 1 peeking halfway  */
+/* from the bottom edge right on rest; newly selected game's logo     */
+/* and buttons rise into place.                                       */
+/* ------------------------------------------------------------------ */
+.home-view .hub-desc {
+  display: none;
+}
+
+.home-view .hub-logo-wrap {
+  margin-top: 18rem;
+}
+
+.home-view .hub-cards {
+  transition: opacity 0.45s var(--ease), transform 0.55s var(--ease-out);
+}
+
+/* Logo and Play come in together, as in the PS5 video (2026-12-04, no value
+   for it in the dump): 0.395 s after the move, rising 2.8 rem over 0.32 s with
+   a quadratic ease-out (the best fit; the old ones vanish at once). */
+.home-view .hub-main.enter .hub-logo-wrap,
+.home-view .hub-main.enter .hub-actions,
+.home-view .hub-main.enter .np-progress {
+  animation: hubRise calc(0.32s * var(--spd)) cubic-bezier(0.3333, 0.6667, 0.6667, 1) calc(0.395s * var(--spd)) backwards;
+}
+
+.home-view .hub-main.enter .hub-stats {
+  animation: fadeIn calc(0.5s * var(--spd)) var(--ease) 0.45s backwards;
+}
+
+@keyframes hubRise {
+  from { opacity: 0; transform: translateY(2.8rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Play / … as the PS5 draws its buttons (PUI color tokens): button.fill
+   white at 5.9% (#FFFFFF0F), flat, no blur or edge; focused, button.fill.focused
+   white with button.label.focused #141414. Measured on the user's PS5
+   screenshot too: the art (6, 19, 40) shows through as (25, 36, 55). */
+.hub-btn {
+  background: rgb(var(--accent) / 0.059);
+  backdrop-filter: none;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.hub-btn.focused {
+  background: rgb(var(--fill));
+  color: #141414;
+  box-shadow: none;
+}
+
+.hub-btn:not(.focused):hover {
+  background: rgb(var(--accent) / 0.12);
+}
+
+/* Steam updates ----------------------------------------------------- */
+/* Under the hub buttons: what the update is doing and how far it is. */
+.hub-dl {
+  position: absolute;
+  left: 0;
+  top: 58.4rem;
+  width: 66rem;
+  display: none;
+  text-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.6);
+}
+
+.hub-dl.show {
+  display: block;
+  animation: fadeIn 0.4s var(--ease) both;
+}
+
+.hdl-text {
+  display: flex;
+  align-items: baseline;
+  gap: 1.6rem;
+  font-size: 2.1rem;
+}
+
+.hdl-state {
+  color: #fff;
+}
+
+.hdl-info {
+  color: var(--text-2);
+}
+
+.hub-dl.error .hdl-state {
+  color: #ff9a9a;
+}
+
+.hdl-bar {
+  margin-top: 1.1rem;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: rgb(var(--accent) / 0.22);
+  overflow: hidden;
+}
+
+.hdl-bar i,
+.tile-dl i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: rgb(var(--fill));
+  transition: width 0.9s linear;
+}
+
+/* On game tiles: a progress bar while it downloads, a badge when one is waiting. */
+.tile-dl {
+  position: absolute;
+  left: 1.2rem;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 0.15rem rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fade-out);
+}
+
+.tile-dl.active {
+  opacity: 1;
+  transition: opacity var(--fade-in);
+}
+
+.tile-dl.paused i {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tile-dl.available {
+  opacity: 1;
+  left: auto;
+  bottom: auto;
+  top: 1.2rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.tile-dl.available i {
+  display: none;
+}
+
+.tdl-ic {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Explore (ui/explore.js): the first tile, and its widgets under the   */
+/* tile row, laid out as on the PS5 (measured from a 2560 × 1440 shot:  */
+/* "Welcome back" at 48.5rem, widgets 50.4 × 15.2rem, 2.4rem apart).    */
+/* ------------------------------------------------------------------ */
+.explore-art {
+  background: linear-gradient(160deg, #26282f, #111217);
+}
+
+.explore-art svg.ic {
+  width: 0.85em;
+  height: 0.85em;
+  stroke-width: 1.45;
+}
+
+.hub .explore {
+  display: none;
+}
+
+.hub.explore-on .explore {
+  display: block;
+}
+
+.hub.explore-on .hub-cards {
+  display: none;
+}
+
+.explore {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 48.5rem;
+  height: 57rem;
+  transition: transform calc(0.55s * var(--spd)) var(--ease-out);
+}
+
+.ex-welcome {
+  margin-left: 17.4rem;
+  font-size: 3.4rem;
+  font-weight: 300;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.4);
+}
+
+.ex-viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4.3rem;
+  height: 50.4rem;
+}
+
+.ex-grid {
+  position: absolute;
+  left: 17.4rem;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 50.4rem);
+  grid-template-rows: repeat(3, 15.2rem);
+  gap: 2.4rem;
+  transition: transform calc(0.45s * var(--spd)) var(--ease-out);
+}
+
+.explore.enter .ex-welcome {
+  animation: fadeUp calc(0.55s * var(--spd)) var(--ease-out) backwards;
+}
+
+.explore.enter .ex-w {
+  animation: fadeUp calc(0.55s * var(--spd)) var(--ease-out) backwards;
+}
+
+.explore.enter .ex-w:nth-child(4) { animation-delay: 0.04s; }
+.explore.enter .ex-w:nth-child(5),
+.explore.enter .ex-w:nth-child(6) { animation-delay: 0.08s; }
+.explore.enter .ex-w:nth-child(7),
+.explore.enter .ex-w:nth-child(8) { animation-delay: 0.12s; }
+.explore.enter .ex-w:nth-child(9) { animation-delay: 0.16s; }
+
+/* The widgets as the PS5's Welcome Hub draws them (NPXS40063): 504 px wide,
+   152 / 328 / 504 px tall, 24 px apart (the grid above), padding 16, corners
+   16; filled #17191E (each 30th Anniversary design its own, --widget in
+   base.css), and lit by the light mat when focused (its lightMat "auto", as
+   the profile menu's frame). */
+.ex-w {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  padding: 1.6rem;
+  border-radius: 1.6rem;
+  background: var(--widget);
+  color: #fff;
+  text-align: left;
+  --fx-r: 1.6rem;
+}
+
+.ex-w.focused {
+  background: var(--light-mat);
+}
+
+.ex-w svg.ic {
+  flex: none;
+}
+
+/* A game's page scrolled in (see .hub-deep above), measured on the PS5's
+   video at 1080p: the tile 8rem square, 4.8rem from the top and left
+   (its corners 16 on 106, as on the row); the name Normal Light from
+   17.2rem, centred on the tile. */
+.game-head {
+  position: absolute;
+  left: 4.8rem;
+  top: 4.8rem;
+  width: 8rem;
+  height: 8rem;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+}
+
+.home-view.hub-deep .game-head,
+.home-view.gh-flying .game-head {
+  opacity: 1;
+}
+
+.gh-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16.8rem;
+  height: 16.8rem;
+  transform-origin: 0 0;
+  transform: scale(0.47619);
+}
+
+.gh-tile .tile-inner {
+  box-shadow: none;
+}
+
+.gh-name {
+  position: absolute;
+  left: 12.4rem;
+  top: 0;
+  height: 8rem;
+  display: flex;
+  align-items: center;
+  max-width: 200rem;
+  font-size: 3rem;
+  font-weight: 300;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html.font-sst .gh-name {
+  font-size: var(--ps-normal);
+}
+
+.home-view.hub-deep .tile.sel,
+.home-view.gh-flying .tile.sel,
+.home-view.hub-deep .tile-title,
+.home-view.gh-flying .tile-title {
+  visibility: hidden;
+}
+
+.home-view.hub-deep .topbar,
+.home-view.hub-deep .carousel {
+  opacity: 0;
+  transform: translateY(-6rem);
+  pointer-events: none;
+  transition: opacity calc(0.15s * var(--spd)) var(--ease), transform calc(0.3s * var(--spd)) var(--ease-out);
+}
+
+.home-view.hub-deep .home-banner.on {
+  opacity: 0;
+  translate: 0 calc(16.6rem - 100%);
+}
+
+/* Explore scrolled in: the tile row goes, its name stays top left. */
+.explore-head {
+  position: absolute;
+  left: 5rem;
+  top: 5rem;
+  display: flex;
+  align-items: center;
+  gap: 4.8rem;
+  font-size: 3rem;
+  font-weight: 300;
+  opacity: 0;
+  transform: translateY(3rem);
+  pointer-events: none;
+  transition: opacity calc(0.35s * var(--spd)) var(--ease), transform calc(0.55s * var(--spd)) var(--ease-out);
+}
+
+.eh-icon {
+  width: 7.4rem;
+  height: 7.4rem;
+  border-radius: 1.2rem;
+  display: grid;
+  place-items: center;
+  background: rgba(42, 44, 52, 0.92);
+  font-size: 4.6rem;
+}
+
+.eh-icon svg.ic {
+  width: 0.92em;
+  height: 0.92em;
+  stroke-width: 1.5;
+}
+
+.home-view.explore-deep .explore-head {
+  opacity: 1;
+  transform: none;
+}
+
+.home-view.explore-deep .topbar,
+.home-view.explore-deep .carousel,
+.home-view.explore-deep .tile-title {
+  opacity: 0;
+  transform: translateY(-6rem);
+  pointer-events: none;
+  transition: opacity calc(0.3s * var(--spd)) var(--ease), transform calc(0.55s * var(--spd)) var(--ease-out);
+}
+
+.home-view.explore-deep .explore {
+  transform: translateY(-13rem);
+}
+
+/* Shared bits */
+.ex-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2.3rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ex-head svg.ic {
+  font-size: 2.6rem;
+}
+
+.ex-head.big {
+  font-size: 2.5rem;
+}
+
+.ex-title {
+  font-size: 2.6rem;
+  font-weight: 600;
+}
+
+.ex-dim {
+  font-size: 2rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ex-bar {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 0.3rem;
+  background: rgb(var(--accent) / 0.18);
+  overflow: hidden;
+}
+
+.ex-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgb(var(--fill));
+  transition: width 0.6s var(--ease-out);
+}
+
+/* Your activity (where the PS5 has trophies) */
+.ex-activity {
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ex-stats {
+  display: flex;
+  gap: 3.2rem;
+  font-size: 2.3rem;
+}
+
+.ex-stat {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ex-stat svg.ic {
+  font-size: 2.6rem;
+  color: #e9c46a;
+}
+
+.ex-stat b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ex-most {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2.2rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.ex-most svg.ic {
+  font-size: 2.5rem;
+  color: #e9c46a;
+}
+
+.ex-most-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ex-most-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 2.1rem;
+  color: var(--text-2);
+  margin-bottom: -0.6rem;
+}
+
+.ex-most-line span:last-child {
+  font-weight: 600;
+  color: #fff;
+}
+
+/* DualSense */
+.ex-pad {
+  align-items: center;
+  gap: 2.6rem;
+}
+
+.ex-ring {
+  position: relative;
+  flex: none;
+  width: 11.4rem;
+  height: 11.4rem;
+}
+
+.ex-ring > svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ex-ring > svg circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.ex-ring .trk {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.ex-ring .lvl {
+  stroke: #12a5f5;
+  transition: stroke-dasharray 0.7s var(--ease-out);
+}
+
+.ex-ring.unknown .lvl {
+  stroke: rgba(255, 255, 255, 0.45);
+}
+
+.ex-ring.none .lvl {
+  stroke: transparent;
+}
+
+.ex-ring-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.4rem;
+}
+
+.ex-ring.none .ex-ring-in {
+  color: var(--text-3);
+}
+
+.ex-ring-in small {
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ex-pad-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+  min-width: 0;
+}
+
+.ex-pad-name {
+  flex: 1 0 100%;
+  font-size: 2.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ex-batt {
+  position: relative;
+  width: 3.8rem;
+  height: 1.8rem;
+  padding: 0.25rem;
+  border: 0.22rem solid rgba(255, 255, 255, 0.85);
+  border-radius: 0.4rem;
+}
+
+.ex-batt::after {
+  content: "";
+  position: absolute;
+  right: -0.6rem;
+  top: 0.35rem;
+  width: 0.3rem;
+  height: 0.7rem;
+  border-radius: 0 0.2rem 0.2rem 0;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.ex-batt i {
+  display: block;
+  height: 100%;
+  border-radius: 0.15rem;
+  background: #fff;
+}
+
+.ex-batt.low i {
+  background: #ff5a5a;
+}
+
+.ex-batt.charging i {
+  background: #5ad46b;
+}
+
+.ex-batt-pct {
+  font-size: 1.9rem;
+  color: var(--text-2);
+}
+
+/* PC storage (L1 / R1: another drive) */
+.ex-storage {
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.ex-st-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ex-st-text .ex-head {
+  margin-bottom: 0.4rem;
+}
+
+.ex-st-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ex-st-text.from-left {
+  animation: exSlideL 0.45s var(--ease-out);
+}
+
+.ex-st-text.from-right {
+  animation: exSlideR 0.45s var(--ease-out);
+}
+
+@keyframes exSlideL {
+  from { opacity: 0; transform: translateX(-2.4rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes exSlideR {
+  from { opacity: 0; transform: translateX(2.4rem); }
+  to { opacity: 1; transform: none; }
+}
+
+.ex-key {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2rem;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.ex-dot {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+}
+
+.ex-dot.games { background: #3d8bfd; }
+.ex-dot.media { background: #9b5cf6; }
+.ex-dot.other { background: #f59e0b; }
+
+.ex-donut {
+  position: relative;
+  flex: none;
+  align-self: flex-end;
+  width: 10.6rem;
+  height: 10.6rem;
+}
+
+.ex-donut > svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ex-donut circle {
+  fill: none;
+  stroke-width: 9;
+}
+
+.ex-donut .trk {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+
+.ex-donut .seg {
+  stroke-dasharray: 0 100;
+  transition: stroke-dasharray 0.75s var(--ease-out), stroke-dashoffset 0.75s var(--ease-out);
+}
+
+.ex-donut .seg.games { stroke: #3d8bfd; }
+.ex-donut .seg.media { stroke: #9b5cf6; }
+.ex-donut .seg.other { stroke: #f59e0b; }
+
+.ex-free {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+}
+
+.ex-free b {
+  font-size: 1.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ex-free small {
+  font-size: 1.6rem;
+  color: var(--text-2);
+}
+
+.ex-pager {
+  position: absolute;
+  right: 1.8rem;
+  top: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.5rem;
+  opacity: 0;
+  transition: opacity var(--fade-out);
+}
+
+.ex-storage.focused .ex-pager {
+  opacity: 1;
+  transition: opacity var(--fade-in);
+}
+
+.ex-dots {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.ex-dots i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 0.25s;
+}
+
+.ex-dots i.on {
+  background: #fff;
+}
+
+/* Game captures: the latest one fills it */
+.ex-captures {
+  padding: 0;
+}
+
+.ex-cap-img,
+.ex-cap-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.ex-cap-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ex-cap-shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 40%, rgba(0, 0, 0, 0.7));
+}
+
+.ex-cap-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  font-size: 2rem;
+  color: var(--text-3);
+}
+
+.ex-cap-empty svg.ic {
+  font-size: 6rem;
+  stroke-width: 1.2;
+}
+
+.ex-cap-label {
+  position: absolute;
+  left: 2.4rem;
+  bottom: 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2.4rem;
+  font-weight: 600;
+  text-shadow: 0 0.1rem 0.6rem rgba(0, 0, 0, 0.5);
+}
+
+.ex-cap-label svg.ic {
+  font-size: 2.8rem;
+}
+
+.ex-cap-game {
+  position: absolute;
+  left: 2rem;
+  top: 2rem;
+  max-width: calc(100% - 4rem);
+  padding: 0.4rem 1rem;
+  border-radius: 0.6rem;
+  background: rgba(0, 0, 0, 0.45);
+  font-size: 1.8rem;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Friends */
+.ex-friends {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ex-avatars {
+  display: flex;
+  min-height: 4.8rem;
+}
+
+.ex-av,
+.ex-friend > img,
+.ex-friend > span:first-child {
+  flex: none;
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #3a3f4d;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.ex-av {
+  margin-left: -1.2rem;
+  border: 0.3rem solid rgb(30, 33, 43);
+}
+
+.ex-av:first-child {
+  margin-left: 0;
+}
+
+.ex-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ex-friends .ex-title {
+  margin-top: 1.6rem;
+}
+
+.ex-online {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.4rem;
+  font-size: 2rem;
+  color: var(--text-2);
+}
+
+.ex-on {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #3ccf5a;
+}
+
+.ex-friend-list {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.ex-friend {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  min-width: 0;
+}
+
+.ex-friend > img,
+.ex-friend > span:first-child {
+  width: 4.2rem;
+  height: 4.2rem;
+  object-fit: cover;
+}
+
+.ex-friend > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ex-friend b {
+  font-size: 2rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ex-friend em {
+  font-style: normal;
+  font-size: 1.8rem;
+  color: #6fd38a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ex-friends-setup {
+  margin-top: 1.4rem;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.ex-link {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+/* Recently played */
+.ex-recent {
+  align-items: center;
+  gap: 2rem;
+}
+
+.ex-recent-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ex-recent-name {
+  font-size: 2.3rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ex-recent-art {
+  position: relative;
+  flex: none;
+  width: 11.2rem;
+  height: 11.2rem;
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+
+.ex-recent-art .tile-art {
+  position: absolute;
+  inset: 0;
+}
+
+/* What's new (the PS5's blue tile, with summarized latest patch notes) */
+.ex-news {
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 2.2rem 2.4rem;
+  background: linear-gradient(155deg, #3a86ff 0%, #1756e6 42%, #0b2f9c 100%);
+}
+
+.ex-news.focused {
+  background: linear-gradient(155deg, #4a90ff 0%, #1f61f0 42%, #0e37ad 100%);
+}
+
+.ex-news-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 70% 55% at 85% 12%, rgba(140, 210, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 10% 100%, rgba(10, 20, 80, 0.5), transparent 70%);
+}
+
+.ex-news > :not(.ex-news-glow) {
+  position: relative;
+}
+
+.ex-news-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  width: 100%;
+}
+
+.ex-news-ver {
+  flex: none;
+  padding: 0.35rem 1rem;
+  border-radius: 99rem;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.ex-news-ver.update {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b2f9c;
+}
+
+.ex-news-sub {
+  margin-top: 0.4rem;
+  font-size: 1.9rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ex-news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 1.4rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ex-news-item {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 1.85rem;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.92);
+  min-width: 0;
+}
+
+.ex-news-item::before {
+  content: "";
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateY(-0.2rem);
+}
+
+.ex-news-item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ex-news-item b {
+  font-weight: 600;
+  color: #fff;
+}
+
+.ex-news-more {
+  margin-top: auto;
+  padding-top: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+
+/* Downloads */
+.ex-downloads {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.ex-dl-name {
+  font-size: 2.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ex-trophies {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1.6rem 2.0rem 1.8rem;
+}
+
+.ex-tr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.ex-tr-top .ex-head {
+  font-size: 2.1rem;
+  font-weight: 500;
+}
+
+.ex-tr-icon {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: contain;
+}
+
+.ex-tr-head-total {
+  font-size: 2.1rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-tr-tiers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  margin: auto 0;
+}
+
+.ex-tr-tier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.ex-tr-tier img {
+  width: 8.6rem;
+  height: 8.6rem;
+  object-fit: contain;
+}
+
+.ex-tr-tier b {
+  color: #fff;
+  font-size: 2.1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ex-tr-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.ex-tr-lvl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.ex-tr-lvl-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 2.1rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.ex-tr-badge {
+  width: 3.3rem;
+  height: 3.3rem;
+  object-fit: contain;
+}
+
+.ex-tr-lvl-pct {
+  font-size: 2.1rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-tr-lvlbar {
+  display: block;
+  width: 100%;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.ex-tr-lvlbar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.ex-w.ex-moving {
+  outline: 0.35rem solid #5bc0ff;
+  outline-offset: 0.3rem;
+  box-shadow: 0 0 2.8rem rgba(91, 192, 255, 0.42);
+  transform: scale(1.025);
+  z-index: 3;
+}
+
+.explore.ex-editing .ex-w:not(.ex-moving) {
+  opacity: 0.72;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+}
+
+.ex-move-hint {
+  position: absolute;
+  right: 6rem;
+  bottom: -4.2rem;
+  padding: 0.7rem 1.8rem;
+  border-radius: 999px;
+  background: rgba(15, 20, 32, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 1.85rem;
+  color: rgba(255, 255, 255, 0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+}
+
+.explore.ex-editing .ex-move-hint {
+  opacity: 1;
+}
+
+/* These buttons grow when focused, and the ring grows with them (it is drawn
+   by the button), so it doesn't also shrink into place on its own, which
+   would go on after the button has settled. It still goes at once when focus
+   moves on (base.css). */
+.tb-icon::before,
+.hub-btn::before {
+  transform: none;
+}
+
+/* The Game Library tile (PS5, measured from a video): 0.45 s after the tile
+   is reached, the library's background fades in over the home one and, under
+   the tile, the library's first two rows of covers with "All" and "Sort by",
+   exactly where the library has them but 11.2rem lower. Down goes in: the
+   library takes over in place (library.js playEntry). Leaving the tile, they
+   go at once. */
+.home-libbg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 80% at 85% 10%, rgba(70, 80, 110, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(4, 5, 10, 0.86), rgba(2, 3, 7, 0.94));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s linear;
+}
+
+.home-libpreview {
+  position: absolute;
+  top: 39rem;
+  left: 17.4rem;
+  display: grid;
+  grid-template-columns: repeat(5, 29.6rem);
+  gap: 2.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+
+.home-view.lib-on .home-libbg {
+  opacity: 1;
+  transition: opacity 0.25s linear 0.45s;
+}
+
+.home-view.lib-on .home-libpreview {
+  opacity: 1;
+  transition: opacity 0.3s linear 0.5s;
+}
+
+/* Back from the library by its tabs: Home takes over in place, its preview
+   already showing (no screen change), the rest coming in. */
+.view.home-view.from-library.anim-back-in {
+  animation: none;
+}
+
+.home-view.from-library .home-libbg,
+.home-view.from-library .home-libpreview {
+  opacity: 1;
+  transition: none;
+}
+
+.home-view.from-library .topbar,
+.home-view.from-library .home-scroller {
+  animation: fadeIn 0.22s linear both;
+}
+
+/* Its covers don't take focus here. */
+.home-libpreview .lib-tile {
+  transform: none;
+}
+
+/* With the PlayStation font, Home at the PS5's sizes: Games / Media Large
+   (its Home app's space switcher), a game's name beside the tiles Normal.
+   A game with no logo shows its name as the game hub does: 2XLarge (54 px,
+   lines 76 px), 3XLarge (72 / 100) for the big one, in Light. */
+html.font-sst .tb-tab {
+  font-size: var(--ps-l);
+}
+
+html.font-sst .tile-title {
+  font-size: var(--ps-normal);
+}
+
+html.font-sst .hub-title {
+  font-size: var(--ps-2xl);
+  line-height: 7.6rem;
+  letter-spacing: 0;
+}
+
+html.font-sst .hub-title.big {
+  font-size: var(--ps-3xl);
+  line-height: 10rem;
+}
+
+/* Steam achievements, the PS5's trophy box (a PS5 video of Home, 2026-12-04,
+   measured at 1080p): a dark box 10.1 rem high, at least 36.9 rem wide,
+   0.4 rem round, its right edge 17.2 rem from the screen's (as far as its
+   bottom is from the screen's bottom: level with the Play button's). The
+   trophy glyph 4.3 rem, 2.25 rem in; the labels start 8.8 rem in, 2.1 rem
+   grey (as wide as the PS5's words) over values 3.1 rem light; "Earned" right-aligned 2.5 rem from the
+   right. A game with trophies shows the box and no play time; one without,
+   its play time pill (level with the buttons). No launcher tag there (it's
+   after the name, over the tiles). */
+.hub-trophy {
+  flex: none;
+  cursor: pointer;
+  white-space: nowrap;
+  animation: fadeIn calc(0.3s * var(--spd)) var(--ease) backwards;
+}
+
+.hub-trophy,
+.hub-pt {
+  gap: 0;
+}
+
+.pill-lbl {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.8);
+  transition: max-width calc(0.36s * var(--spd)) var(--ease-out), opacity calc(0.24s * var(--spd)) var(--ease), margin-left calc(0.36s * var(--spd)) var(--ease-out);
+}
+
+.pill-val {
+  margin-left: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.home-view.scrolled .pill-lbl,
+.hub-view.scrolled .pill-lbl {
+  max-width: 24rem;
+  opacity: 1;
+  margin-left: 1rem;
+}
+
+.hub-trophy.none {
+  display: none;
+}
+
+.hub-trophy:hover {
+  background: rgba(34, 38, 50, 0.88);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* The hub's Achievements card (Row 1 PS5/Playnite 1:1 style) */
+.tc-top {
+  display: flex;
+  align-items: center;
+  gap: 3.4rem;
+}
+
+.tc-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 2.1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.tc-tier img {
+  width: 3.1rem;
+  height: 3.1rem;
+  object-fit: contain;
+  display: block;
+}
+
+.tc-title {
+  margin-top: auto;
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.tc-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.tc-nums {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 1.9rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.tc-nums b {
+  font-weight: 500;
+  color: #fff;
+}
+
+.tc-bar {
+  width: 100%;
+  height: 0.45rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.tc-bar i {
+  display: block;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+
+/* Integrated Apple Music & Spotify Tiles, Hub & Console View (Step 4) */
+.applemusic-art {
+  background: linear-gradient(145deg, #ff4e6a 0%, #fa243c 55%, #b8112d 100%);
+}
+
+.spotify-art {
+  background: linear-gradient(145deg, #25d865 0%, #1db954 55%, #0f6b30 100%);
+}
+
+.ta-music-ic {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  filter: drop-shadow(0 0.6rem 1.8rem rgba(0, 0, 0, 0.35));
+}
+
+.ta-music-ic svg {
+  width: 0.84em;
+  height: 0.84em;
+}
+
+.hub-music-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.8rem;
+  margin-bottom: 1.4rem;
+}
+
+.hub-music-brand .hmb-ic {
+  width: 6.4rem;
+  height: 6.4rem;
+  border-radius: 1.6rem;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 1rem 2.8rem rgba(0, 0, 0, 0.45);
+}
+
+.hub-music-brand.applemusic .hmb-ic {
+  background: linear-gradient(145deg, #ff4e6a, #d81533);
+}
+
+.hub-music-brand.spotify .hmb-ic {
+  background: linear-gradient(145deg, #25d865, #14833b);
+}
+
+.hub-music-brand .hmb-ic svg {
+  width: 3.8rem;
+  height: 3.8rem;
+}
+
+.hub-music-brand .hmb-name {
+  font-size: 5.2rem;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 0.3rem 1.4rem rgba(0, 0, 0, 0.55);
+}
+
+.ms-bar {
+  gap: 1.1rem;
+}
+
+.ms-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  height: 4rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.55rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.ms-tab-ic {
+  display: inline-flex;
+}
+
+.ms-tab-ic svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+.ms-tab.apple.active {
+  background: rgba(250, 36, 60, 0.28);
+  border-color: rgba(255, 92, 114, 0.72);
+  color: #fff;
+}
+
+.ms-tab.spotify.active {
+  background: rgba(29, 185, 84, 0.28);
+  border-color: rgba(56, 224, 114, 0.72);
+  color: #fff;
+}
+
+.ms-search,
+.ms-bg {
+  padding: 0 1.4rem;
+}
+
+.ms-now {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.55rem;
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 0.8rem;
+}
+
+.ms-now.playing {
+  color: #fff;
+}
+
+.ms-hints {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font-size: 1.45rem;
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.music-view.bar-focus .ms-bar {
+  background: rgba(24, 30, 46, 0.98);
+  border-bottom-color: rgba(114, 210, 255, 0.45);
+}
+
+.ms-glyph-hints {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ms-l3-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ms-l3-hint b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.8rem;
+  height: 2.4rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+
+/* Integrated 1:1 PS5 Steam Chat View (Step 5) */
+.sc-bar {
+  gap: 1.1rem;
+}
+
+.steamchat-view.bar-focus .sc-bar {
+  background: rgba(24, 30, 46, 0.98);
+  border-bottom-color: rgba(114, 210, 255, 0.45);
+}
+
+.sc-friend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-width: 0;
+  max-width: 34rem;
+  padding-right: 0.8rem;
+}
+
+.sc-av {
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+}
+
+.sc-av.steam {
+  background: linear-gradient(145deg, #1b2838, #2a475e);
+}
+
+.sc-av img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sc-av svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.sc-dot {
+  position: absolute;
+  right: -0.1rem;
+  bottom: -0.1rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 0.2rem solid #10141e;
+  background: #4cb7ff;
+}
+
+.sc-dot.play {
+  background: #5ad46b;
+}
+
+.sc-dot.away,
+.sc-dot.snooze {
+  background: #f5b942;
+}
+
+.sc-dot.busy {
+  background: #ff5a5a;
+}
+
+.sc-fmeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.sc-fname {
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-fsub {
+  font-size: 1.35rem;
+  color: rgba(255, 255, 255, 0.66);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-compose-btn {
+  background: rgba(45, 156, 255, 0.26);
+  border-color: rgba(114, 210, 255, 0.55);
+  padding: 0 1.5rem;
+}
+
+.sc-friends-btn,
+.sc-mode-btn {
+  padding: 0 1.4rem;
+}
+
+.sc-spacer {
+  flex: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1:1 PS5 Login Passcode Screen & Welcome Lock Badge                         */
+/* -------------------------------------------------------------------------- */
+.ws-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.ws-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ws-lock svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Smooth in-place Welcome -> Login Passcode transition (1:1 PS5) */
+.welcome .ws-clock,
+.welcome .ws-title,
+.welcome .ws-sub,
+.welcome .ws-power,
+.welcome .ws-select,
+.welcome .ws-item,
+.welcome .ws-pad,
+.welcome .ws-opt {
+  transition: opacity 0.26s var(--ease), transform 0.3s var(--ease);
+}
+
+.welcome.pc-entering .ws-clock,
+.welcome.pc-entering .ws-title,
+.welcome.pc-entering .ws-sub,
+.welcome.pc-entering .ws-power,
+.welcome.pc-entering .ws-select,
+.welcome.pc-entering .ws-item:not(.sel),
+.welcome.pc-entering .ws-item.sel .ws-pad,
+.welcome.pc-entering .ws-item.sel .ws-opt {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.welcome.pc-entering .ws-item.sel {
+  opacity: 0 !important;
+  transform: translateX(-20rem) scale(0.92);
+  pointer-events: none;
+}
+
+.pc-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 56% 52% at 15% 0%, rgba(162, 146, 138, 0.34) 0%, rgba(82, 78, 86, 0.14) 44%, transparent 74%),
+    radial-gradient(ellipse 52% 36% at 24% 100%, rgba(132, 144, 162, 0.24) 0%, transparent 72%),
+    linear-gradient(155deg, rgba(38, 40, 48, 0.94) 0%, rgba(22, 25, 34, 0.96) 52%, rgba(16, 19, 28, 0.97) 100%);
+  backdrop-filter: blur(2.2rem) saturate(1.08);
+  opacity: 0;
+  transition: opacity 0.24s var(--ease);
+}
+
+.pc-overlay.open {
+  opacity: 1;
+}
+
+/* Inline Welcome-screen login: transparent over live PS5 rays & drifting golden particles */
+.pc-overlay.pc-inline {
+  background: transparent;
+  backdrop-filter: none;
+  transition: opacity 0.26s var(--ease);
+}
+
+.pc-overlay.pc-inline .pc-header {
+  top: 4.8rem;
+  left: 5.8rem;
+  font-size: 3.9rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.pc-overlay.pc-inline .pc-stage {
+  margin-top: 2.4rem;
+  transform: translateY(0.8rem) scale(0.99);
+}
+
+.pc-overlay.pc-inline.open .pc-stage {
+  transform: none;
+}
+
+.pc-overlay.pc-inline .pc-body {
+  align-items: center;
+  gap: 12.6rem;
+}
+
+.pc-overlay.pc-inline .pc-user {
+  margin-top: -4.2rem;
+}
+
+.pc-overlay.pc-inline .pc-keypad {
+  background: rgba(14, 16, 22, 0.5);
+  border-color: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+}
+
+.pc-overlay.pc-inline .pc-hints {
+  opacity: 0.62;
+  font-size: 1.7rem;
+}
+
+.pc-header {
+  position: absolute;
+  top: 5.2rem;
+  left: 5.8rem;
+  font-size: 4.4rem;
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 0.2rem 1.4rem rgba(0, 0, 0, 0.35);
+}
+
+.pc-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4.6rem;
+  transform: translateY(1.4rem) scale(0.985);
+  transition: transform 0.28s var(--ps5-blast);
+}
+
+.pc-overlay.open .pc-stage {
+  transform: none;
+}
+
+.pc-prompt {
+  font-size: 2.75rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.88);
+  text-align: center;
+  margin-bottom: 6.2rem;
+}
+
+.pc-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 11.4rem;
+}
+
+.pc-user {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.2rem;
+  margin-top: 2.4rem;
+  min-width: 24rem;
+}
+
+.pc-av-circle {
+  width: 22rem;
+  height: 22rem;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1.4rem 4rem rgba(0, 0, 0, 0.48);
+  display: grid;
+  place-items: center;
+}
+
+.pc-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+}
+
+.pc-uname {
+  font-size: 2.55rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.86);
+  text-align: center;
+  max-width: 28rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-pad-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44rem;
+}
+
+/* 4 horizontal underline slots with PS5 asterisk & active glossy highlight */
+.pc-slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.8rem;
+  width: 100%;
+  margin-bottom: 2.2rem;
+}
+
+.pc-slots.error {
+  animation: pcShake 0.44s ease-in-out;
+}
+
+@keyframes pcShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-1.3rem); }
+  36% { transform: translateX(1.2rem); }
+  54% { transform: translateX(-0.9rem); }
+  72% { transform: translateX(0.7rem); }
+  88% { transform: translateX(-0.35rem); }
+}
+
+.pc-slot {
+  height: 7.4rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-bottom: 0.22rem solid rgba(255, 255, 255, 0.26);
+  transition: border-color 0.16s, background 0.16s, box-shadow 0.18s;
+}
+
+.pc-slot.active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(154, 174, 206, 0.16) 62%, rgba(212, 226, 248, 0.3) 100%);
+  border: 0.14rem solid rgba(255, 255, 255, 0.44);
+  border-bottom: 0.22rem solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.28);
+}
+
+.pc-slot.filled {
+  border-bottom-color: rgba(255, 255, 255, 0.44);
+}
+
+.pc-slots.ok .pc-slot {
+  border-bottom-color: #7ccbff;
+}
+
+.pc-slots.error .pc-slot {
+  border-bottom-color: #ff6b6b;
+}
+
+.pc-star {
+  width: 2.8rem;
+  height: 2.8rem;
+  color: rgba(255, 255, 255, 0.52);
+  transform: scale(0.35);
+  opacity: 0;
+  transition: transform 0.16s var(--ps5-blast), opacity 0.14s, color 0.16s;
+}
+
+.pc-star svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.pc-slot.filled .pc-star {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.pc-slot.filled.latest .pc-star,
+.pc-slots.ok .pc-slot.filled .pc-star {
+  color: #fff;
+}
+
+.pc-slots.ok .pc-slot.filled .pc-star {
+  color: #8dd3ff;
+}
+
+.pc-slots.error .pc-slot.filled .pc-star {
+  color: #ff8080;
+}
+
+/* Dark translucent 3x4 keypad panel exactly like PS5 */
+.pc-keypad {
+  width: 100%;
+  padding: 3.2rem 3.4rem 3rem;
+  background: rgba(12, 14, 20, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 3rem;
+  column-gap: 1.8rem;
+  box-shadow: 0 1.4rem 3.6rem rgba(0, 0, 0, 0.36);
+}
+
+.pc-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.8rem;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+}
+
+.pc-key-zero {
+  grid-column: 2;
+}
+
+.pc-key:hover,
+.pc-key.hit {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: scale(1.06);
+}
+
+.pc-knum {
+  font-size: 3.1rem;
+  font-weight: 500;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.94);
+  min-width: 1.9rem;
+  text-align: right;
+}
+
+.pc-kbadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pc-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #d5d9e0;
+  color: #1a1d26;
+  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.35);
+}
+
+.pc-pill-rect {
+  width: 3.7rem;
+  height: 2.6rem;
+  border-radius: 0.55rem;
+}
+
+.pc-pill-rect svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.pc-pill-txt {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.pc-pill-circ {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+}
+
+.pc-pill-circ svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.pc-error {
+  margin-top: 2rem;
+  min-height: 2.5rem;
+  font-size: 1.95rem;
+  font-weight: 400;
+  color: #ff8484;
+  text-align: center;
+}
+
+.pc-hints {
+  position: absolute;
+  right: 6.4rem;
+  bottom: 4.8rem;
+  font-size: 1.9rem;
+}

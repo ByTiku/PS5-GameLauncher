@@ -1,0 +1,296 @@
+/* ------------------------------------------------------------------ */
+/* On-screen keyboard (ui/osk.js), as the PS5's, by its own numbers     */
+/* (Sce.Vsh.ShellUI.Ime, 1080p px = 0.1rem): 87.2rem wide              */
+/* (DefaultUnitViewManager.DefaultWidth 872), a suggestions bar, the    */
+/* keys (MainKeyAreaView: 5.4rem keys, four rows 1rem apart and 1rem    */
+/* from the edges, 26.6rem in all; 3.6rem at the sides) and the        */
+/* function keys (FunctionAreaPanel: 5.4rem high, 0.2rem apart, 11.2rem */
+/* in all). The panel lets a little of what's behind it through.       */
+/* ------------------------------------------------------------------ */
+.osk {
+  /* The arrival flash, measured on the PS5's keyboard: it adds ~135 of 255 at
+     its head (list rows: ~50) and fades by e every 0.07 s; the ring comes in
+     from 0.13 s to 0.19 s after the move (ui/focusfx.js reads these). */
+  --flash-amp: 0.55;
+  --flash-fade: 0.07;
+  --ring-in: 0.13;
+  --ring-in-for: 0.06;
+  --osk-bar: rgba(36, 38, 43, 0.9);
+  --osk-keys: rgba(24, 26, 30, 0.9);
+  --osk-cell: rgba(54, 56, 61, 0.88);
+  --osk-x: #34363b;
+  width: 87.2rem;
+  background: var(--osk-keys);
+  color: #fff;
+  user-select: none;
+}
+
+.osk-bar {
+  height: 6.6rem;
+  background: var(--osk-bar);
+}
+
+.osk-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 3.6rem;
+}
+
+/* A page's keys fade out and the next page's in, 0.1 s each
+   (MainKeyAreaView.ChangePanelHide/ShowAnimationTime). */
+.osk-keys .osk-key {
+  transition: color 0.1s linear;
+}
+
+.osk-keys.swap .osk-key {
+  color: transparent;
+}
+
+.osk-row {
+  display: flex;
+  justify-content: space-between;
+  height: 5.4rem;
+}
+
+/* The focus 0.4rem round the key (6.2rem square on a 5.4rem key). */
+.osk-key {
+  position: relative;
+  width: 5.4rem;
+  height: 5.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.35rem;
+  /* (The ring's corners 0.35rem round, as the key's: its radius is --fx-r plus 0.4rem.) */
+  --fx-r: -0.05rem;
+  --fx-gap: 0.1rem;
+  font-size: 3.2rem;
+  font-weight: 300;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* The focused character turns bold and a size up at once. */
+.osk-key.focused {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+/* Function keys: 0.1rem margins round each (FunctionAreaPanel.Margin 1). */
+.osk-fn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.1rem 0.2rem;
+}
+
+.osk-fn-row {
+  display: flex;
+  gap: 0.2rem;
+  height: 5.4rem;
+}
+
+.osk-tabs {
+  display: flex;
+  gap: 0.2rem;
+  background: none;
+}
+
+.osk-tabs .osk-cell {
+  background: var(--osk-cell);
+}
+
+.osk-cell {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.2rem;
+  --fx-r: 0.2rem;
+  background: var(--osk-cell);
+  color: #fff;
+}
+
+.osk-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.osk-cell.tab.active .osk-lbl,
+.k-abc .osk-lbl {
+  font-weight: 700;
+}
+
+.osk-cell.tab:not(.active) .osk-lbl {
+  font-weight: 400;
+}
+
+/* The page in use: a grey bar along its bottom (ImeButton.SelectBarHeight 4). */
+.osk-cell.tab.active {
+  box-shadow: inset 0 -0.4rem 0 rgba(255, 255, 255, 0.42);
+}
+
+.k-acc .osk-lbl {
+  font-size: 2.9rem;
+}
+
+.k-done .osk-lbl {
+  font-size: 3.1rem;
+  font-weight: 700;
+}
+
+.osk-ic {
+  display: block;
+  height: 2.5rem;
+  width: auto;
+}
+
+.k-space .osk-ic {
+  height: 1.2rem;
+}
+
+.k-back .osk-ic {
+  height: 2rem;
+}
+
+.k-left .osk-ic,
+.k-right .osk-ic {
+  height: 1.9rem;
+}
+
+.k-more .osk-ic {
+  height: 0.8rem;
+}
+
+.k-pointer .osk-ic {
+  height: 2.9rem;
+}
+
+/* The controller shortcut, top right. */
+.osk-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.8rem;
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.osk-btn .osk-ic {
+  height: 1.35rem;
+}
+
+/* Pressed: the key gives a little and lights up. */
+.osk-key.press,
+.osk-cell.press {
+  animation: oskPress 0.28s var(--ease-out);
+}
+
+@keyframes oskPress {
+  0% { transform: none; filter: none; }
+  25% { transform: scale(0.955); filter: brightness(1.35); }
+  100% { transform: none; filter: none; }
+}
+
+/* ---- Floating (ui/dialogs.js textDialog): a window with the field on top,
+   placed next to what it's for. It comes in as the PS5's, measured frame by
+   frame: faded in and grown from 96.7 % to full size about its middle, all
+   of it at once, over 0.15 s and speeding up (an ease-in, quadratic). */
+.okb-overlay {
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.2s var(--ease);
+}
+
+.okb-overlay.open {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.okb {
+  position: absolute;
+  width: 87.2rem;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  backdrop-filter: blur(2.4rem);
+  box-shadow: 0 2.4rem 7rem rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  opacity: 0;
+  transform: scale(0.967);
+  transform-origin: 50% 50%;
+  transition: opacity 0.15s cubic-bezier(0.11, 0, 0.5, 0), transform 0.15s cubic-bezier(0.11, 0, 0.5, 0);
+}
+
+.okb-overlay.open .okb {
+  opacity: 1;
+  transform: none;
+}
+
+.okb-overlay.closing .okb {
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.12s var(--ease);
+}
+
+/* The field (ImeDialogBaseScene): 2.4rem in from the sides, its title in a
+   4.4rem space (the label 3.4rem high), the text in 7.2rem, a 0.2rem line
+   under it (DefaultUnitViewManager.DialogUnderlineHeight). */
+.okb-field {
+  display: flex;
+  flex-direction: column;
+  padding: 0 2.4rem;
+  background: rgba(16, 19, 22, 0.94);
+  border-bottom: 0.2rem solid rgba(255, 255, 255, 0.14);
+  cursor: text;
+}
+
+.okb-title {
+  box-sizing: border-box;
+  height: 4.4rem;
+  padding-top: 1rem;
+  font-size: 1.7rem;
+  line-height: 3.4rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.okb-input {
+  height: 7.2rem;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 3rem;
+  font-weight: 300;
+  caret-color: #fff;
+  outline: none;
+  user-select: text;
+}
+
+.okb-input::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+/* ---- Docked (search): the keyboard stays put; its panel is its own. */
+.search-osk .osk {
+  border-radius: 0.6rem;
+  overflow: hidden;
+  backdrop-filter: blur(2.4rem);
+  box-shadow: 0 2.4rem 7rem rgba(0, 0, 0, 0.45);
+}
+
+/* The PS5 keyboard's own keys (with its icons, icons.js): one square size. */
+.osk-ic.ps5 {
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+.k-more .osk-ic.ps5 {
+  height: 3.4rem;
+}

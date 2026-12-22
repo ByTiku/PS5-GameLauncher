@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" class="osd-mode">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' app: http://app.localhost https://*.ps5launcher.example data: blob:; connect-src 'self' app: http://app.localhost http://ipc.localhost https://*.ps5launcher.example; font-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PS5 Media Player</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/overlays.css">
+  <link rel="stylesheet" href="css/mediaplayer.css">
+  <style>
+    html.osd-mode,
+    html.osd-mode body {
+      background: transparent !important;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="osd-root"></div>
+  <div id="overlays"></div>
+  <div id="toasts"></div>
+  <script src="js/bridge.js"></script>
+  <script type="module" src="js/media_osd.js"></script>
+</body>
+</html>

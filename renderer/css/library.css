@@ -1,0 +1,2003 @@
+/* ------------------------------------------------------------------ */
+/* Game Library (PS5 layout)                                           */
+/* ------------------------------------------------------------------ */
+.lib-view {
+  background:
+    radial-gradient(70% 80% at 85% 10%, rgba(70, 80, 110, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(4, 5, 10, 0.86), rgba(2, 3, 7, 0.94));
+}
+
+.lib-header {
+  position: absolute;
+  top: 4.8rem;
+  left: 4.8rem;
+  display: flex;
+  align-items: center;
+  gap: 4.6rem;
+  animation: fadeIn 0.5s var(--ease) backwards;
+}
+
+/* The PS5's: a faint square (measured: 10,12,14 on the page's 5,4,7), its
+   glyph half as wide, light grey. */
+.lib-badge {
+  width: 8rem;
+  height: 8rem;
+  border-radius: 1.4rem;
+  background: rgba(255, 255, 255, 0.03);
+  display: grid;
+  place-items: center;
+  font-size: 4.4rem;
+  color: #dedddc;
+}
+
+.lib-badge svg {
+  width: 4.4rem;
+  height: 4.4rem;
+}
+
+.lib-title {
+  font-size: 3.2rem;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+}
+
+.lib-tabs {
+  position: absolute;
+  top: 12.23rem;
+  left: 17.4rem;
+  display: flex;
+  gap: 2.4rem;
+  animation: fadeIn 0.5s var(--ease) 0.05s backwards;
+}
+
+/* The focused tab's ring, measured on a PS5 screenshot: 26.3 x 8.2rem round
+   "Your Collection", square-ish corners (0.4rem), 3rem from the name to its
+   outer edge; the names keep their places. */
+.lib-tab {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 7.64rem;
+  font-size: 3.2rem;
+  font-weight: 300;
+  padding: 0 2.7rem;
+  margin-left: -2.7rem;
+  margin-right: 1.5rem;
+  border-radius: 0.4rem;
+  color: var(--text-4);
+  transition: color 0.25s, background 0.25s;
+  --fx-r: 0.4rem;
+  --fx-gap: 0rem;
+}
+
+/* The name, plain and as when selected (thicker), stacked in one cell: the
+   tab keeps its width and the two cross-fade, as Home's Games / Media. */
+.lib-tab-name {
+  grid-area: 1 / 1;
+  transition: opacity 0.15s var(--ease) 0.1s;
+}
+
+.lib-tab-name.sel {
+  font-weight: 500;
+}
+
+html.font-sst .lib-tab-name.sel {
+  font-weight: 600;
+}
+
+.lib-tab-name.sel,
+.lib-tab.active .lib-tab-name:not(.sel) {
+  opacity: 0;
+}
+
+.lib-tab.active .lib-tab-name.sel {
+  opacity: 1;
+}
+
+.lib-tab.active .lib-tab-name.sel,
+.lib-tab:not(.active) .lib-tab-name:not(.sel) {
+  transition-delay: 0s;
+}
+
+.lib-tab.active {
+  color: #fff;
+}
+
+.lib-tab.focused {
+  color: #fff;
+}
+
+/* Round sort / filter button left of the grid */
+@property --lib-filter-lit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.lib-filter {
+  position: absolute;
+  top: 33.6rem;
+  left: 5.3rem;
+  width: 7.4rem;
+  height: 7.4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 3.4rem;
+  color: #fff;
+  /* The disc fades between dim and light through --lib-filter-lit, the
+     glyph flips colour once the disc is about half lit, and the button
+     grows on the same timing, so the arrows always stand out and it lights
+     up and grows as one. As in the PS5's video (Library Sort Menu): 6% white
+     (its button.fill.enabled) lighting to white in 0.3 s, and back in two
+     frames when its menu opens. */
+  --lib-filter-lit: 0;
+  background: rgb(var(--fill) / calc(0.06 + 0.94 * var(--lib-filter-lit)));
+  transition:
+    --lib-filter-lit 0.07s linear,
+    color 0.05s steps(1, end),
+    transform 0.2s var(--ease),
+    top 0.5s var(--ease-out);
+  --fx-r: 3.7rem;
+  --fx-gap: 0.35rem;
+}
+
+.lib-filter.focused {
+  --lib-filter-lit: 1;
+  color: #141414;
+  transform: scale(1.04);
+  transition:
+    --lib-filter-lit 0.3s var(--ease),
+    color 0.05s steps(1, end),
+    transform 0.2s var(--ease),
+    top 0.5s var(--ease-out);
+}
+
+
+/* The ring grows with the button (it is drawn by it), so it doesn't also
+   shrink into place on its own, which would go on after the button has
+   settled. */
+.lib-filter::before {
+  transform: none;
+  transition: opacity 0.2s var(--ease);
+}
+
+.lib-filter.filtered {
+  box-shadow: inset 0 0 0 0.25rem var(--blue);
+}
+
+/* Grid */
+.lib-grid-wrap {
+  position: absolute;
+  top: 25.2rem;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 2.2rem, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 2.2rem, #000 100%);
+}
+
+/* As on the PS5 (screenshot): "All: 55" and "Sort by: …" over the covers
+   (centred 29.8rem down), the first row at 33.8rem, 32rem apart. */
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 29.6rem);
+  gap: 2.5rem;
+  padding: 2.6rem 17.4rem 14rem;
+  transition: transform calc(0.5s * var(--spd)) var(--ease-out);
+}
+
+.lib-count {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+  font-size: 2.3rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+}
+
+html.font-sst .lib-count {
+  font-size: 2.2rem;
+}
+
+/* Opened from Home's Game Library tile: no screen change (library.js playEntry). */
+.view.lib-view.from-home.anim-in {
+  animation: none;
+}
+
+.lib-tile {
+  position: relative;
+  display: block;
+  width: 29.6rem;
+  height: 29.6rem;
+  border-radius: 0.6rem;
+  text-align: left;
+  --fx-r: 0.6rem;
+  --fx-gap: 0.5rem;
+  transition: transform 0.35s var(--ease-out);
+}
+
+/* Only the rows around focus are mounted. Their positions stay fixed as
+   earlier rows are removed. The gallery and Home preview still use grid. */
+.lib-view:not(.gal-view) .lib-grid {
+  position: relative;
+}
+
+.lib-view:not(.gal-view) .lib-tile {
+  position: absolute;
+}
+
+.lib-grid.stagger .lib-tile {
+  /* Release the animation's transform/opacity after entry instead of retaining
+     animation state on every cover throughout long scrolling sessions. */
+  animation: fadeUp 0.55s var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 22ms);
+}
+
+.lt-art {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.35);
+}
+
+.lib-tile.focused {
+  transform: scale(1.02);
+}
+
+.lib-tile.focused .lt-art {
+  box-shadow: 0 1.6rem 3.6rem rgba(0, 0, 0, 0.55);
+}
+
+/* Name + store badge, only on the focused cover */
+.lt-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 7rem 2rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.2rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.82) 100%);
+  opacity: 0;
+  transform: translateY(1.2rem);
+  transition: opacity var(--fade-out), transform 0.35s var(--ease-out);
+}
+
+.lib-tile.focused .lt-info {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--fade-in), transform 0.35s var(--ease-out);
+}
+
+.lt-badge {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 0.4rem 0.9rem;
+  border: 0.15rem solid rgba(255, 255, 255, 0.85);
+  border-radius: 0.3rem;
+  color: #fff;
+}
+
+.lt-name {
+  width: 100%;
+  font-size: 2.3rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lt-fav {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  color: #ffd166;
+}
+
+.lt-fav svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.lib-empty {
+  position: absolute;
+  top: 34rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  animation: fadeUp 0.5s var(--ease-out) backwards;
+}
+
+.le-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 5.6rem;
+  color: var(--text-2);
+  margin-bottom: 3rem;
+}
+
+.le-title {
+  font-size: 4.4rem;
+  font-weight: 300;
+}
+
+.le-text {
+  margin-top: 1.4rem;
+  font-size: 2.3rem;
+  color: var(--text-3);
+}
+
+.set-hints {
+  position: absolute;
+  right: 7rem;
+  bottom: 4.4rem;
+}
+
+.hubv-hints {
+  position: absolute;
+  right: 7rem;
+  top: 8.4rem;
+  /* A key guide: the PS5's slow fade in (0.25 s after 0.05 s). */
+  transition: opacity var(--fade-in-slow);
+}
+
+/* Stand-alone hub view ---------------------------------------------- */
+.hub-view .hubv-scroller {
+  position: absolute;
+  inset: 0;
+  transition: transform calc(0.6s * var(--spd)) var(--ease-out);
+}
+
+.hub-view.scrolled .hubv-scroller {
+  transform: translateY(-57.25rem);
+}
+
+.hub-view.cards-deep .hub-main,
+.hub-view.cards-deep .hubv-title,
+.hub-view.cards-deep .hr-row1 {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.hubv-title {
+  position: absolute;
+  top: 9rem;
+  left: 17.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  font-size: 3rem;
+  animation: fadeUp 0.5s var(--ease-out) backwards;
+}
+
+.hub-view .hub-main {
+  top: 18rem;
+}
+
+.hub-view .hub-cards {
+  top: 94.85rem;
+}
+
+.hub-view.scrolled .hubv-hints {
+  opacity: 0;
+}
+
+
+/* A waiting update's badge goes left on library covers (the favourite star is right). */
+.lib-tile .tile-dl.available {
+  right: auto;
+  left: 1.2rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Downloads (PS5 Downloads/Uploads layout)                            */
+/* ------------------------------------------------------------------ */
+.dl-view {
+  background:
+    radial-gradient(60% 70% at 20% 0%, rgba(120, 110, 100, 0.22), transparent 60%),
+    linear-gradient(180deg, rgba(34, 33, 36, 0.96), rgba(22, 23, 27, 0.98));
+}
+
+.dl-title {
+  position: absolute;
+  top: 7.2rem;
+  left: 9.6rem;
+  font-size: 4.4rem;
+  font-weight: 300;
+  animation: fadeIn 0.5s var(--ease) backwards;
+}
+
+.dl-nav {
+  position: absolute;
+  top: 17.8rem;
+  left: 16.6rem;
+  width: 39.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  animation: fadeIn 0.5s var(--ease) 0.05s backwards;
+}
+
+.dl-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 10.4rem;
+  padding: 0 3rem;
+  border-radius: 0.4rem;
+  font-size: 3rem;
+  font-weight: 300;
+  color: var(--text-2);
+  text-align: left;
+  transition: color 0.2s, background 0.2s;
+  --fx-r: 0.4rem;
+  --fx-gap: 0.2rem;
+}
+
+.dl-nav-item.active {
+  color: #fff;
+}
+
+.dl-nav-item.focused {
+  color: #fff;
+}
+
+.dl-count {
+  font-style: normal;
+  font-size: 2.6rem;
+}
+
+.dl-nav-sep {
+  display: block;
+  height: 1px;
+  margin: 1.4rem 3rem;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.dl-list-wrap {
+  position: absolute;
+  top: 17.8rem;
+  left: 65.6rem;
+  right: 18rem;
+  bottom: 12rem;
+  overflow: hidden auto;
+  padding: 0 1rem 2rem;
+}
+
+.dl-list-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.dl-group {
+  font-size: 2.4rem;
+  color: var(--text-2);
+  padding: 1.6rem 0 1.2rem;
+}
+
+.dl-group:not(:first-child) {
+  margin-top: 2.6rem;
+}
+
+.dl-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+  width: 100%;
+  padding: 1.4rem;
+  border-radius: 0.6rem;
+  text-align: left;
+  animation: fadeUp 0.45s var(--ease-out) backwards;
+  transition: background 0.2s;
+  --fx-r: 0.6rem;
+  --fx-gap: 0.3rem;
+}
+
+/* .dl-row.focused: only the ring, no fill (PS5). */
+
+.dl-cover {
+  flex: none;
+  width: 12.8rem;
+  height: 12.8rem;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  position: relative;
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+  font-size: 5rem;
+  color: var(--text-3);
+}
+
+.dl-cover .tile-art {
+  position: absolute;
+  inset: 0;
+}
+
+.dl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.dl-name {
+  font-size: 3.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.4rem;
+}
+
+.dl-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  font-size: 2.3rem;
+  color: var(--text-2);
+}
+
+.dl-line span:last-child {
+  white-space: nowrap;
+}
+
+/* (Both its texts empty: a class from views/downloads.js. As :has(span:empty
+   + span:empty) every span added anywhere in the page was checked against it.) */
+.dl-line2.empty {
+  display: none;
+}
+
+.dl-row.error .dl-state {
+  color: #ff9a9a;
+}
+
+.dl-bar {
+  margin-top: 1rem;
+  height: 0.5rem;
+  border-radius: 0.25rem;
+  background: rgb(var(--accent) / 0.16);
+  overflow: hidden;
+}
+
+.dl-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: rgb(var(--fill));
+  transition: width 0.9s linear;
+}
+
+.dl-row.waiting .dl-bar i {
+  background: rgb(var(--fill) / 0.6);
+}
+
+.dl-empty {
+  padding-top: 2rem;
+  font-size: 2.6rem;
+  color: var(--text-3);
+}
+
+.dl-hints {
+  position: absolute;
+  right: 7rem;
+  bottom: 4.4rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Media Gallery (the library's layout, 16:9 tiles in three columns)   */
+/* ------------------------------------------------------------------ */
+.gal-view {
+  background:
+    radial-gradient(70% 80% at 15% 20%, rgba(70, 80, 140, 0.2), transparent 60%),
+    linear-gradient(180deg, rgba(6, 8, 22, 0.9), rgba(3, 4, 12, 0.96));
+}
+
+.gal-view .gal-select {
+  top: 44.1rem;
+}
+
+.gal-sortlabel,
+.gal-album-title {
+  position: absolute;
+  top: 28.2rem;
+  font-size: 2.6rem;
+  color: var(--text-2);
+  animation: fadeIn 0.5s var(--ease) 0.1s backwards;
+}
+
+.gal-sortlabel {
+  right: 17.4rem;
+}
+
+.gal-album-title {
+  left: 17.4rem;
+  color: #fff;
+  font-size: 2.8rem;
+}
+
+.gal-view .gal-grid-wrap {
+  top: 30.8rem;
+}
+
+.gal-view .gal-grid {
+  grid-template-columns: repeat(3, 50.4rem);
+  gap: 3.3rem 3.2rem;
+}
+
+.gal-tile {
+  position: relative;
+  display: block;
+  width: 50.4rem;
+  height: 28.35rem;
+  border-radius: 0.6rem;
+  text-align: left;
+  --fx-r: 0.6rem;
+  --fx-gap: 0.5rem;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.gal-grid.stagger .gal-tile {
+  animation: fadeUp 0.55s var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 26ms);
+}
+
+.gal-tile.focused {
+  transform: scale(1.02);
+}
+
+.gt-art {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0.8rem 2.4rem rgba(0, 0, 0, 0.35);
+}
+
+.gt-art > img,
+.gt-art > canvas,
+.gt-art > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.gt-dur {
+  position: absolute;
+  top: 2.2rem;
+  left: 2.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(0, 0, 0, 0.62);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.gt-play {
+  position: absolute;
+  left: 2.4rem;
+  bottom: 2.2rem;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  color: #1a1c22;
+  background: rgba(255, 255, 255, 0.86);
+  transition: opacity 0.25s var(--ease);
+}
+
+.gt-play svg {
+  margin-left: 0.25rem;
+  stroke-width: 0;
+}
+
+.gt-fav {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffd166;
+  font-size: 2rem;
+}
+
+/* Game and date, on the focused tile (always on albums) */
+.gt-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6rem 2.4rem 2rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0.8) 100%);
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity var(--fade-out), transform 0.35s var(--ease-out);
+}
+
+.gal-tile.focused .gt-info,
+.gt-info.always {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--fade-in), transform 0.35s var(--ease-out);
+}
+
+.gal-tile.focused .gt-play {
+  opacity: 0;
+}
+
+.gt-game {
+  font-size: 2.3rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gt-meta {
+  flex: none;
+  font-size: 1.9rem;
+  color: var(--text-2);
+}
+
+.gal-album .gt-info {
+  padding-left: 2.4rem;
+}
+
+.gal-hints {
+  position: absolute;
+  right: 7rem;
+  bottom: 4.4rem;
+}
+
+/* Select Media ------------------------------------------------------- */
+.sel-overlay {
+  background:
+    radial-gradient(70% 80% at 15% 20%, rgba(70, 80, 140, 0.2), transparent 60%),
+    linear-gradient(180deg, #060816, #03040c);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+}
+
+.sel-overlay.open {
+  opacity: 1;
+}
+
+.sel-title {
+  position: absolute;
+  top: 7.4rem;
+  left: 9.6rem;
+  font-size: 4.4rem;
+  font-weight: 300;
+}
+
+.sel-grid-wrap {
+  position: absolute;
+  top: 18.4rem;
+  left: 0;
+  width: 137rem;
+  bottom: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 2.2rem, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 2.2rem, #000 100%);
+}
+
+.sel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 37rem);
+  gap: 3.3rem;
+  padding: 2.2rem 0 14rem 17.2rem;
+  transition: transform calc(0.45s * var(--spd)) var(--ease-out);
+}
+
+.sel-tile {
+  width: 37rem;
+  height: 20.8rem;
+}
+
+.sel-tile .gt-dur {
+  top: 1.8rem;
+  left: 7.4rem;
+}
+
+.sel-tile .gt-play {
+  left: 2rem;
+  bottom: 1.8rem;
+}
+
+.gt-check {
+  position: absolute;
+  top: 1.8rem;
+  left: 2rem;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 0.6rem;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  color: transparent;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 0.22rem rgba(255, 255, 255, 0.75);
+  transition: background 0.15s, color 0.15s;
+}
+
+.sel-tile.on .gt-check {
+  background: #fff;
+  color: #141414;
+  box-shadow: none;
+}
+
+.sel-tile.on .gt-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0.3rem rgba(255, 255, 255, 0.9);
+}
+
+.sel-side {
+  position: absolute;
+  top: 20.6rem;
+  left: 139.7rem;
+  width: 35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4rem;
+}
+
+.sel-btn,
+.sel-count {
+  height: 7.2rem;
+  border-radius: 3.6rem;
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.15s, color 0.15s;
+  --fx-r: 3.6rem;
+}
+
+.sel-btn.focused {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.sel-btn.disabled,
+.sel-count {
+  color: var(--text-4);
+}
+
+.sel-side .sel-btn:last-child {
+  margin-top: 9.6rem;
+}
+
+/* Owned on Steam, not on this PC: the cover a little dimmed, a download mark. */
+.lib-tile.not-installed .lt-art .tile-art {
+  filter: saturate(0.55) brightness(0.72);
+  transition: filter 0.3s var(--ease);
+}
+
+.lib-tile.not-installed.focused .lt-art .tile-art {
+  filter: none;
+}
+
+.lt-cloud {
+  position: absolute;
+  left: 1.2rem;
+  top: 1.2rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+/* A download already under way shows its bar instead. */
+.lib-tile:has(.tile-dl.active) .lt-art {
+  position: relative;
+}
+
+.lt-source-badge {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.5rem;
+  background: rgba(10, 14, 22, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.lt-source-badge.icon-only {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.lt-source-badge img {
+  height: 2.6rem;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 0.2rem 0.5rem rgba(0, 0, 0, 0.85));
+}
+
+.lt-cloud,
+.lib-tile:has(.tile-dl.available) .lt-cloud {
+  display: none;
+}
+
+/* Settings › Storage › Games and Apps (PS5 "Items You Can Delete") -------- */
+/* Into Games and Apps and back, as between Settings' pages (see settings.css):
+   Storage fades (0.2 s) and shrinks to 0.97 about the chosen row; 0.11 s in,
+   Games and Apps fades in (0.23 s) and grows from 0.97 about it (0.32 s).
+   The titles only crossfade. Going back is the same the other way round. */
+.sel-overlay.ga-overlay {
+  background: none;
+  transition: opacity calc(0.23s * var(--spd)) var(--zoom-fade-ease) calc(0.11s * var(--spd));
+}
+
+.sel-overlay.ga-overlay.closing {
+  transition: opacity calc(0.2s * var(--spd)) var(--zoom-out-ease);
+}
+
+.ga-body {
+  position: absolute;
+  inset: 0;
+  scale: 0.97;
+  transition: scale calc(0.22s * var(--spd)) var(--zoom-out-ease);
+}
+
+.ga-overlay.open .ga-body {
+  scale: 1;
+  transition: scale calc(0.32s * var(--spd)) var(--zoom-in-ease) calc(0.11s * var(--spd));
+}
+
+body.ga-open .settings-view .set-page {
+  opacity: 0;
+  scale: 0.97;
+  pointer-events: none;
+  transition: opacity calc(0.2s * var(--spd)) var(--zoom-out-ease), scale calc(0.22s * var(--spd)) var(--zoom-out-ease);
+}
+
+body.ga-back .settings-view .set-page {
+  transition: opacity calc(0.23s * var(--spd)) var(--zoom-fade-ease) calc(0.11s * var(--spd)), scale calc(0.32s * var(--spd)) var(--zoom-in-ease) calc(0.11s * var(--spd));
+}
+
+/* The drives, as the PS5's "Items You Can Delete / Move" tabs and Settings'
+   own tabs: a frame around the focused one, no fill. */
+.ga-tabs {
+  position: absolute;
+  top: 18rem;
+  left: 16.8rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.ga-tab {
+  position: relative;
+  height: 8.6rem;
+  padding: 0 3.1rem;
+  display: flex;
+  align-items: center;
+  font-size: 3rem;
+  font-weight: 300;
+  white-space: nowrap;
+  color: var(--text-4);
+  border-radius: 1rem;
+  --fx-r: 1rem;
+  transition: color 0.2s;
+}
+
+.ga-tab.active,
+.ga-tab.focused {
+  color: #fff;
+}
+
+/* Another drive: its games go at once and fade in 0.11 s later over 0.21 s. */
+.ga-list.swap > *,
+.ga-side.swap .ga-meter {
+  animation: listIn 0.21s linear 0.11s backwards;
+}
+
+.ga-sortrow {
+  position: absolute;
+  top: 27.2rem;
+  left: 70rem;
+  width: 55.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3.2rem;
+}
+
+.ga-sortlabel {
+  font-size: 2.9rem;
+  font-weight: 300;
+  color: var(--text-2);
+}
+
+.ga-sort {
+  width: 38.4rem;
+  height: 6.4rem;
+  padding: 0 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 2.9rem;
+  font-weight: 300;
+  border-radius: 0.8rem 0.8rem 0 0;
+  box-shadow: inset 0 -0.2rem 0 rgba(255, 255, 255, 0.35);
+  --fx-r: 0.8rem;
+}
+
+.ga-sort svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  color: var(--text-2);
+}
+
+.ga-sort.focused {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ga-list-wrap {
+  position: absolute;
+  top: 35.8rem;
+  left: 16.6rem;
+  width: 112rem;
+  bottom: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.6rem, #000 85%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 1.6rem, #000 85%, transparent 100%);
+}
+
+.ga-list {
+  padding: 1.2rem 0 16rem;
+  transition: transform calc(0.35s * var(--spd)) var(--ease-out);
+}
+
+.ga-row {
+  position: relative;
+  width: 100%;
+  height: 13rem;
+  padding: 0 2.6rem 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+  text-align: left;
+  border-radius: 1rem;
+  --fx-r: 1rem;
+}
+
+.ga-row::after {
+  content: '';
+  position: absolute;
+  left: 17.4rem;
+  right: 2.6rem;
+  bottom: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* .ga-row.focused: only the ring, no fill (PS5). */
+
+.ga-row.focused::after {
+  display: none;
+}
+
+.ga-check {
+  flex: none;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 0.8rem;
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  color: transparent;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.15s, color 0.15s;
+}
+
+.ga-row.on .ga-check {
+  background: #fff;
+  color: #141414;
+}
+
+.ga-art {
+  flex: none;
+  width: 6.6rem;
+  height: 6.6rem;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-3);
+  font-size: 3rem;
+}
+
+.ga-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ga-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.ga-name {
+  max-width: 100%;
+  font-size: 3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ga-badge {
+  padding: 0.1rem 1.1rem;
+  border-radius: 0.4rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #2a2d34;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.ga-why {
+  font-size: 2rem;
+  color: var(--text-3);
+}
+
+.ga-meta {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+  font-size: 2.5rem;
+  color: var(--text-2);
+}
+
+.ga-row.blocked .ga-check {
+  opacity: 0.25;
+}
+
+.ga-row.blocked .ga-art,
+.ga-row.blocked .ga-name,
+.ga-row.blocked .ga-meta {
+  opacity: 0.55;
+}
+
+.ga-empty {
+  position: absolute;
+  top: 44rem;
+  left: 21rem;
+  font-size: 2.8rem;
+  color: var(--text-3);
+}
+
+.ga-side {
+  position: absolute;
+  top: 27.4rem;
+  left: 136.4rem;
+  width: 38.8rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.ga-btn {
+  height: 7.2rem;
+  margin-bottom: 2.4rem;
+  border-radius: 3.6rem;
+  display: grid;
+  place-items: center;
+  font-size: 2.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.15s, color 0.15s;
+  --fx-r: 3.6rem;
+}
+
+.ga-btn.focused {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ga-btn.disabled {
+  color: var(--text-4);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ga-meter {
+  margin-top: 9.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.ga-meter-name {
+  font-size: 2.5rem;
+}
+
+.ga-meter-bar {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ga-meter-bar i,
+.ga-meter-bar b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  transition: width 0.3s var(--ease-out), left 0.3s var(--ease-out);
+}
+
+.ga-meter-bar i {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* The part the ticked games free up */
+.ga-meter-bar b {
+  background: #4ea8ff;
+}
+
+.ga-meter-free {
+  align-self: flex-end;
+  font-size: 2.2rem;
+  color: var(--text-2);
+}
+
+.ga-selected {
+  margin: 3.4rem 0 2.4rem;
+  text-align: center;
+  font-size: 2.3rem;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+
+.ga-move-prog {
+  display: none;
+  width: 100%;
+  height: 0.7rem;
+  margin: -0.8rem 0 2.6rem;
+  border-radius: 99rem;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.ga-move-prog.on {
+  display: block;
+}
+
+.ga-move-prog > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 99rem;
+  background: linear-gradient(90deg, #2d9cff, #72d2ff);
+  transition: width 0.22s var(--ease-out);
+}
+
+.ga-btn.ga-move:not(.disabled) {
+  background: rgba(45, 156, 255, 0.24);
+  color: #fff;
+}
+
+.ga-btn.ga-move.focused:not(.disabled) {
+  background: rgba(45, 156, 255, 0.42);
+}
+
+/* A game's achievements (ui/achievements.js): the game and how far along on
+   the left, the list on the right, laid out as Games and Apps above. It is on
+   Settings' background (the PS5's light, its canvas put in by ps5light.js
+   overlayLight) and comes in as Settings does (base.css .view.anim-in): the
+   screen behind fades (0.2 s) and shrinks to 0.97 (0.22 s); 0.11 s in, this
+   one fades in (0.23 s) and grows from 0.97 (0.32 s). Going back is the same
+   the other way round. */
+.sel-overlay.ach-overlay {
+  background: #121219;
+  opacity: 0;
+  scale: 0.97;
+  transition: opacity calc(0.2s * var(--spd)) var(--zoom-out-ease), scale calc(0.22s * var(--spd)) var(--zoom-out-ease);
+}
+
+.sel-overlay.ach-overlay > .set-bg {
+  pointer-events: none;
+}
+
+html.font-sst .sel-overlay.ach-overlay {
+  font-family: "SST", var(--font);
+}
+
+.sel-overlay.ach-overlay.open {
+  opacity: 1;
+  scale: 1;
+  transition: opacity calc(0.23s * var(--spd)) var(--zoom-fade-ease) calc(0.11s * var(--spd)), scale calc(0.32s * var(--spd)) var(--zoom-in-ease) calc(0.11s * var(--spd));
+}
+
+body.ach-open #views {
+  opacity: 0;
+  scale: 0.97;
+  transition: opacity calc(0.2s * var(--spd)) var(--zoom-out-ease), scale calc(0.22s * var(--spd)) var(--zoom-out-ease);
+}
+
+body.ach-back #views {
+  transition: opacity calc(0.23s * var(--spd)) var(--zoom-fade-ease) calc(0.11s * var(--spd)), scale calc(0.32s * var(--spd)) var(--zoom-in-ease) calc(0.11s * var(--spd));
+}
+
+/* Top header bar matching Playnite's PS5 Trophies screen 1:1 */
+.ach-header {
+  position: absolute;
+  top: 5.2rem;
+  left: 5.2rem;
+  right: 17.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3.6rem;
+}
+
+.ach-head-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.ach-game-icon {
+  flex: none;
+  width: 6.8rem;
+  height: 6.8rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-3);
+  margin-right: 2.8rem;
+  box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.45);
+}
+
+.ach-game-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ach-game-icon svg {
+  width: 4.2rem;
+  height: 4.2rem;
+}
+
+.ach-plat-cup {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-bottom: 0.3rem;
+}
+
+.ach-plat-cup img {
+  width: 5.8rem;
+  height: 5.8rem;
+  object-fit: contain;
+  display: block;
+}
+
+.ach-game-name {
+  min-width: 0;
+  font-size: 3.2rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-stats {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 4.8rem;
+}
+
+.ach-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ach-stat-lbl {
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 0.3rem;
+}
+
+.ach-stat-val {
+  font-size: 3.6rem;
+  font-weight: 500;
+  line-height: 1.12;
+  color: #fff;
+}
+
+.ach-stat-earned {
+  padding-bottom: 0.95rem;
+}
+
+.ach-bar {
+  width: 6.4rem;
+  height: 0.35rem;
+  margin-top: 0.6rem;
+  border-radius: 0.2rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ach-bar i {
+  display: block;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.92);
+  transition: width 0.4s var(--ease-out);
+}
+
+.ach-tiers {
+  display: flex;
+  align-items: center;
+  gap: 3.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.ach-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  font-size: 3.2rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.ach-tier img {
+  width: 4.6rem;
+  height: 4.6rem;
+  object-fit: contain;
+  display: block;
+}
+
+.ach-tier b {
+  font-weight: 500;
+}
+
+/* Sub-header line above card list */
+.ach-subbar {
+  position: absolute;
+  top: 18rem;
+  left: 17.5rem;
+  right: 17.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.80);
+}
+
+/* Left margin circular action buttons (matches PS5 Trophies / Library: no heavy box when unfocused, lights up white when focused) */
+@property --ach-btn-lit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.ach-side-btns {
+  position: absolute;
+  top: 23.6rem;
+  left: 6.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+}
+
+.ach-circle-btn {
+  position: relative;
+  width: 6.8rem;
+  height: 6.8rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  outline: none;
+  --ach-btn-lit: 0;
+  background: rgb(var(--fill) / calc(0.10 + 0.90 * var(--ach-btn-lit)));
+  --fx-r: 3.4rem;
+  --fx-gap: 0.35rem;
+  cursor: pointer;
+  transition:
+    --ach-btn-lit 0.08s linear,
+    color 0.05s steps(1, end),
+    transform 0.2s var(--ease);
+}
+
+.ach-circle-btn:focus,
+.ach-circle-btn:focus-visible {
+  outline: none;
+}
+
+.ach-circle-btn svg {
+  width: 2.8rem;
+  height: 2.8rem;
+}
+
+.ach-circle-btn.focused {
+  --ach-btn-lit: 1;
+  color: #141414;
+  transform: scale(1.04);
+  transition:
+    --ach-btn-lit 0.24s var(--ease),
+    color 0.05s steps(1, end),
+    transform 0.2s var(--ease);
+}
+
+.ach-circle-btn:hover:not(.focused) {
+  background: rgb(var(--fill) / 0.14);
+}
+
+/* Scrollable wide trophy list */
+.ach-list-wrap {
+  position: absolute;
+  top: 22.8rem;
+  left: 17.5rem;
+  right: 17.5rem;
+  bottom: 9.2rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.4rem, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 1.4rem, #000 90%, transparent 100%);
+}
+
+.ach-hints {
+  right: 17.5rem;
+  bottom: 3.8rem;
+}
+
+.ach-list {
+  position: relative;
+  will-change: transform;
+  transition: transform calc(0.28s * var(--spd)) var(--ease-out);
+}
+
+.ach-row {
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  width: auto;
+  height: 15.2rem;
+  margin-bottom: 0;
+  contain: layout style;
+  padding: 0 3.6rem 0 1.8rem;
+  display: grid;
+  grid-template-columns: 11.4rem 42rem 25.5rem 1fr;
+  align-items: center;
+  border-radius: 1.4rem;
+  overflow: hidden;
+  background: rgba(18, 21, 30, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  --fx-r: 1.4rem;
+}
+
+.ach-row:not(.locked).grade-platinum {
+  background: url("../media/trophies/bg-platinum.webp") right center / auto 100% no-repeat, rgba(20, 23, 33, 0.90);
+}
+.ach-row:not(.locked).grade-gold {
+  background: url("../media/trophies/bg-gold.webp") right center / auto 100% no-repeat, rgba(20, 23, 33, 0.90);
+}
+.ach-row:not(.locked).grade-silver {
+  background: url("../media/trophies/bg-silver.webp") right center / auto 100% no-repeat, rgba(20, 23, 33, 0.90);
+}
+.ach-row:not(.locked).grade-bronze {
+  background: url("../media/trophies/bg-bronze.webp") right center / auto 100% no-repeat, rgba(20, 23, 33, 0.90);
+}
+
+.ach-row.focused {
+  box-shadow: 0 0 2.4rem rgba(255, 255, 255, 0.12);
+}
+
+.ach-icon {
+  width: 11.4rem;
+  height: 11.4rem;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-3);
+}
+
+.ach-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ach-icon svg {
+  width: 4.8rem;
+  height: 4.8rem;
+}
+
+.ach-col-main {
+  min-width: 0;
+  padding: 0 2.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.ach-name {
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-tier-line {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.95rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ach-tier-png {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: contain;
+  display: block;
+}
+
+.ach-rarity-line {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-rarity-png {
+  width: 2.1rem;
+  height: 2.1rem;
+  object-fit: contain;
+  display: block;
+  flex: none;
+}
+
+.ach-sep {
+  opacity: 0.45;
+}
+
+.ach-col-date {
+  height: 10rem;
+  padding: 0 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.ach-date-ic {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.65;
+  flex: none;
+}
+
+.ach-date-ic svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.ach-col-desc {
+  min-width: 0;
+  padding-left: 3.4rem;
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.92);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ach-row.locked {
+  background: rgba(16, 19, 28, 0.78);
+}
+
+.ach-row.locked .ach-icon,
+.ach-row.locked .ach-col-main,
+.ach-row.locked .ach-col-desc {
+  opacity: 0.52;
+}
+
+.ach-row.locked .ach-col-date {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.ach-empty {
+  position: absolute;
+  top: 26rem;
+  left: 17.5rem;
+  right: 17.5rem;
+  font-size: 2.6rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.all-tr-header {
+  left: 17.5rem;
+  right: 17.5rem;
+  top: 4.8rem;
+}
+
+.all-tr-wrap {
+  top: 15.8rem;
+}
+
+.all-tr-title {
+  font-size: 4.0rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.all-tr-summary {
+  display: flex;
+  align-items: center;
+  gap: 3.6rem;
+}
+
+.all-tr-lvl {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.all-tr-lvl-badge {
+  width: 5.2rem;
+  height: 5.2rem;
+  object-fit: contain;
+}
+
+.all-tr-lvl-num {
+  font-size: 4.4rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.all-tr-total-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.all-tr-total-lbl {
+  font-size: 1.55rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.all-tr-total-val {
+  font-size: 2.3rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 0;
+}
+
+.all-tr-head-tiers {
+  display: flex;
+  align-items: center;
+  gap: 2.8rem;
+}
+
+.all-tr-head-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 2.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.all-tr-head-tier img {
+  width: 4.2rem;
+  height: 4.2rem;
+  object-fit: contain;
+}
+
+.all-tr-head-tier b {
+  font-weight: 400;
+}
+
+.all-tr-row {
+  height: 11.4rem;
+  margin-bottom: 0;
+  padding: 0 2.0rem;
+  grid-template-columns: 8.2rem 1fr 11rem 35rem;
+  background: transparent;
+  border-radius: 0.4rem;
+  border: 2px solid transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+
+.all-tr-row.focused {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 1.8rem rgba(255, 255, 255, 0.10);
+}
+
+.all-tr-art {
+  width: 8.0rem;
+  height: 8.0rem;
+  border-radius: 0.4rem;
+  border: none;
+}
+
+.all-tr-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.4rem;
+}
+
+.all-tr-row .ach-col-main {
+  padding: 0 2.4rem;
+  gap: 0.5rem;
+}
+
+.all-tr-row .ach-name {
+  font-size: 2.4rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.all-tr-plat {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.all-tr-prog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.all-tr-pct {
+  font-size: 3.0rem;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.all-tr-bar {
+  display: block;
+  width: 100%;
+  height: 0.3rem;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.all-tr-bar i {
+  display: block;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.all-tr-tiers {
+  display: grid;
+  grid-template-columns: 6.4rem repeat(3, 8.6rem);
+  align-items: center;
+  justify-items: end;
+  gap: 0.8rem;
+  padding-left: 2.6rem;
+}
+
+.all-tr-t {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.all-tr-t img {
+  width: 3.6rem;
+  height: 3.6rem;
+  object-fit: contain;
+}
+
+.all-tr-t b {
+  font-weight: 400;
+}

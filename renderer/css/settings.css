@@ -1,0 +1,955 @@
+﻿/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (c) 2026 Aris — https://github.com/arisqz/PS5-GameLauncher */
+
+/* Fixed preview above the controller rows. Only the settings list scrolls. */
+.set-page:has(> .pad-test) {
+  --pt-top: 6rem;
+  --pt-height: 33vh;
+}
+.set-page:has(> .pad-test) .set-list-wrap {
+  top: calc(var(--pt-top) + var(--pt-height) + 1rem);
+  bottom: 5rem;
+}
+.psel-overlay.with-preview .psel-dim {
+  background: linear-gradient(transparent calc(var(--preview-bottom) - 5rem), #0008 calc(var(--preview-bottom) + 10rem));
+}
+.psel-overlay.with-preview.is-select .psel-row > .si-desc {
+  padding-right: var(--picker-width);
+  font-size: 2rem;
+  line-height: 2.65rem;
+}
+.pad-test {
+  position: absolute;
+  container-type: size;
+  top: var(--pt-top);
+  height: var(--pt-height);
+  left: 64rem;
+  right: 16.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  --pt-blue: #68c4ff;
+  --pt-border: 1px solid rgb(255 255 255 / 13%);
+}
+.pt-body {
+  display: grid;
+  grid-template-columns: 31fr 37fr 28fr;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1cqh 2cqw;
+  font-size: 1.85cqw;
+  flex: 1;
+  min-height: 0;
+}
+.pt-model, .pt-graphs, .pt-readings { min-width: 0; }
+.pt-model canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  max-height: 69cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 1rem 1rem #0008);
+}
+.pt-graphs, .pt-footer { display: flex; align-items: center; justify-content: space-between; }
+.pt-graph { width: 49%; text-align: center; }
+.pt-label { font-size: 1.95cqw; }
+.pt-field {
+  position: relative;
+  width: min(13cqw, 39cqh);
+  aspect-ratio: 1;
+  margin: 3.2cqh auto;
+  outline: 1px solid #ffffff25;
+}
+.pt-field.pt-circle { border-radius: 50%; }
+.pt-field > div { position: absolute; }
+.pt-axes {
+  inset: 0;
+  background: linear-gradient(#ffffff35,#ffffff35) center / 100% 1px no-repeat,
+              linear-gradient(#ffffff35,#ffffff35) center / 1px 100% no-repeat;
+}
+.pt-limit, .pt-zone {
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: var(--outer);
+  aspect-ratio: 1;
+  outline: .18cqw solid #aeb8c9a1;
+}
+.pt-zone { width: var(--inner); background: #58afff38; outline-color: #69bfff; }
+.pt-circle > .pt-limit, .pt-circle > .pt-zone, .pt-shape.pt-circle::before { border-radius: 50%; }
+.pt-square > .pt-limit { border-radius: 50%; outline: 1px dashed #ffffff47; }
+.pt-field.pt-square::before {
+  content: '';
+  position: absolute;
+  width: var(--maximum);
+  aspect-ratio: 1;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  outline: .18cqw solid #68c4ffad;
+}
+.pt-cross > .pt-zone {
+  width: 100%;
+  outline: 0;
+  background: linear-gradient(#58afff38,#58afff38) center / var(--inner) 100% no-repeat,
+              linear-gradient(#58afff38,#58afff38) center / 100% var(--inner) no-repeat;
+}
+.pt-dot, .pt-readout > .pt-label::before {
+  width: 1.35cqw; height: 1.35cqw;
+  border-radius: 50%;
+  border: .2cqw solid white;
+}
+.pt-dot { transform: translate(-50%,-50%); }
+.pt-dot.pt-out { width: .9cqw; height: .9cqw; border: 0; background: var(--pt-blue); box-shadow: 0 0 1rem #58aeff80; }
+.pt-shape { color: var(--pt-blue); font-weight: 500; }
+.pt-shape::before, .pt-readout > .pt-label::before {
+  content: '';
+  display: inline-block;
+  margin-right: .7cqw;
+  vertical-align: .04em;
+}
+.pt-shape::before { width: 1.25cqw; height: 1.25cqw; border: .18cqw solid currentColor; }
+.pt-shape.pt-cross::before {
+  border: 0;
+  background: linear-gradient(currentColor,currentColor) center / 100% 30% no-repeat,
+              linear-gradient(currentColor,currentColor) center / 30% 100% no-repeat;
+}
+.pt-shape.pt-raw::before { border-style: dotted; }
+.pt-limits, .pt-values { margin-top: .35cqw; font-size: 1.52cqw; }
+.pt-values { white-space: pre; color: var(--pt-blue); }
+.pt-readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: .55cqw 1cqw;
+  font-size: 1.65cqw;
+}
+.pt-readout + .pt-readout { border-top: var(--pt-border); margin-top: 1cqw; padding-top: 1cqw; }
+.pt-readout + .pt-readout .pt-label::before { border-color: var(--pt-blue); background: var(--pt-blue); }
+.pt-buttons, .pt-readout .pt-label { grid-column: span 2; }
+.pt-buttons { height: 3.9cqw; line-height: 1.15; overflow: auto; overflow-wrap: anywhere; color: var(--text-2); }
+.pt-trigger { display: flex; align-items: center; gap: .55cqw; font-size: 1.5cqw; }
+.pt-trigger div { flex: 1; background: #ffffff24; }
+.pt-trigger i { display: block; height: .48cqw; background: white; transform-origin: left; }
+.pt-readout + .pt-readout .pt-trigger i { background: var(--pt-blue); }
+.pt-trigger span { min-width: 4.2cqw; text-align: right; }
+.pt-trigger span, .pt-values { font-variant-numeric: tabular-nums; }
+.pt-footer { margin: 0 2.2cqw; padding: 3cqh 0; border-top: var(--pt-border); font-size: 1.7cqw; color: var(--text-2); }
+.pt-credit { font-size: 1.4cqw; color: #a1a7b3; }
+
+/* The background is the PS5's own light (ui/ps5light.js, a canvas): its dark room
+   with a lamp above the top-left corner. Without WebGL2, ui/lightbg.js. */
+.settings-view {
+  background: #121219;
+}
+
+.set-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Into a category and back, timed like the screen change (see .view.anim-in):
+   the page left behind fades and shrinks towards the chosen row; 0.11 s in,
+   the other fades in and grows from that row. Only the content scales (about
+   the row, set from settings.js): the titles stay and crossfade. The focus
+   ring of the row left stretches away, and the other page's comes in with it
+   (ui/focusfx.js). */
+.set-root {
+  position: absolute;
+  inset: 0;
+  transition: opacity calc(0.23s * var(--spd)) var(--zoom-fade-ease) calc(0.11s * var(--spd));
+}
+
+.settings-view.in-page .set-root {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(0.2s * var(--spd)) var(--zoom-out-ease);
+}
+
+.set-root-wrap,
+.set-nav,
+.set-list-wrap {
+  transition: transform calc(0.32s * var(--spd)) var(--zoom-in-ease) calc(0.11s * var(--spd));
+}
+
+.settings-view.in-page .set-root-wrap,
+.settings-view:not(.in-page) .set-nav,
+.settings-view:not(.in-page) .set-list-wrap {
+  transform: scale(0.97);
+  transition: transform calc(0.22s * var(--spd)) var(--zoom-out-ease);
+}
+
+.settings-view.in-page .set-scrollbar {
+  transform: scale(0.97);
+  transition: opacity 0.3s, transform calc(0.22s * var(--spd)) var(--zoom-out-ease);
+}
+
+.set-root-title,
+.set-title {
+  position: absolute;
+  left: 9.6rem;
+  top: 7.4rem;
+  font-size: 4.2rem;
+  font-weight: 300;
+  letter-spacing: 0.005em;
+}
+
+.set-root-wrap {
+  position: absolute;
+  top: 17.4rem;
+  bottom: 9rem;
+  left: 30rem;
+  width: 132.6rem;
+  overflow: hidden;
+  transform-origin: 66rem 36.6rem; /* the screen's middle */
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 3rem), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 3rem), transparent 100%);
+}
+
+.set-root-wrap.fade-top {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 3rem, #000 calc(100% - 3rem), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 3rem, #000 calc(100% - 3rem), transparent 100%);
+}
+
+.set-root-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem 0.4rem 3rem;
+  transition: transform calc(0.4s * var(--spd)) var(--ease-out);
+}
+
+.set-root-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 9.8rem;
+  padding: 0 2.8rem;
+  border-radius: 0.6rem;
+  text-align: left;
+  transition: background 0.18s, box-shadow 0.18s;
+}
+
+.sri-icon {
+  width: 4rem;
+  height: 4rem;
+  margin-right: 2.8rem;
+  display: grid;
+  place-items: center;
+  font-size: 3.5rem;
+  color: #fff;
+}
+
+.sri-label {
+  font-size: 2.9rem;
+  font-weight: 400;
+}
+
+.set-scrollbar {
+  position: absolute;
+  top: 18.2rem;
+  left: 163.6rem;
+  width: 0.3rem;
+  height: 52rem;
+  border-radius: 0.15rem;
+  background: rgba(255, 255, 255, 0.08);
+  transition: opacity 0.3s, transform calc(0.32s * var(--spd)) var(--zoom-in-ease) calc(0.11s * var(--spd));
+  transform-origin: -67.6rem 35.8rem; /* the screen's middle */
+  overflow: hidden;
+}
+
+.set-scrollbar i {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.55);
+  transition: transform calc(0.4s * var(--spd)) var(--ease-out), height 0.3s;
+}
+
+/* Category page --------------------------------------------------------- */
+.set-page {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(0.2s * var(--spd)) var(--zoom-out-ease);
+}
+
+.settings-view.in-page .set-page {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity calc(0.23s * var(--spd)) var(--zoom-fade-ease) calc(0.11s * var(--spd));
+}
+
+/* The tabs, measured from the PS5: each 39.9 x 10.4rem (its frame), stacked
+   without gaps, the text 3.3rem in. A page with more tabs than fit shrinks them. */
+.set-nav {
+  position: absolute;
+  left: 16.5rem;
+  top: 18.05rem;
+  bottom: 6rem;
+  width: 39.9rem;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 78.6rem 35.6rem; /* the screen's middle */
+}
+
+.set-nav-item {
+  flex: 0 1 10.4rem;
+  min-height: 6.6rem;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font-size: 3rem;
+  padding: 0 3.3rem;
+  border-radius: 1rem;
+  color: var(--text-4);
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.set-nav-item.active {
+  color: #fff;
+}
+
+.set-nav-item.focused {
+  color: #fff;
+}
+
+.set-list-wrap {
+  position: absolute;
+  left: 63.7rem;
+  right: 16.5rem;
+  top: 14rem;
+  bottom: 9rem;
+  overflow: hidden;
+  transform-origin: 32.3rem 40rem; /* the screen's middle */
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 6rem), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 6rem), transparent 100%);
+}
+
+.set-list-wrap.fade-top {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9rem, #000 calc(100% - 6rem), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 9rem, #000 calc(100% - 6rem), transparent 100%);
+}
+
+.set-list {
+  display: flex;
+  flex-direction: column;
+  padding: 2.2rem 0.4rem 6rem;
+  transition: transform calc(0.4s * var(--spd)) var(--ease-out);
+}
+
+/* Another section of the page: its rows fade in together (no stagger, as on
+   the PS5), with its list items' fade in (0.2 s after 0.05 s). */
+.set-list.enter > * {
+  animation: listIn var(--fade-in) backwards;
+}
+
+/* Another tab of the page: the old rows go at once; the new ones come in 0.11 s
+   later and fade in evenly over 0.21 s (measured from the PS5). */
+.set-list.swap > * {
+  animation: listIn 0.21s linear 0.11s backwards;
+}
+
+@keyframes listIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.set-header {
+  font-size: 2.3rem;
+  color: var(--text-3);
+  padding: 4.2rem 2.6rem 1.4rem;
+}
+
+.set-header:first-child {
+  padding-top: 0.6rem;
+}
+
+.set-note {
+  font-size: 2.1rem;
+  line-height: 1.5;
+  color: var(--text-3);
+  padding: 2rem 2.6rem;
+}
+
+/* User Guide steps */
+.set-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: 1.6rem 2.6rem;
+  font-size: 2.3rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  text-align: left;
+  width: 100%;
+  border-radius: 1.2rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.set-step.focused {
+  color: #fff;
+}
+
+.set-step .ss-num {
+  flex: none;
+  width: 3.8rem;
+  height: 3.8rem;
+  margin-top: -0.1rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: #16181d;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #e6e7ea 55%, #c9cbd0 100%);
+}
+
+.set-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+  min-height: 9.6rem;
+  padding: 0 2.6rem;
+  text-align: left;
+  border-radius: 1rem;
+  transition: background 0.18s, box-shadow 0.18s;
+}
+
+.set-item.disabled {
+  opacity: 0.4;
+}
+
+/* A row's description (settings.js itemHtml): only there while the row is
+   focused, as on the PS5. Measured from a PS5 video at 1440p: leaving a row,
+   its text goes at once; 0.06 s later that row closes as the new one opens
+   below its name (0.2 s, quick then settling), and the new text fades in
+   evenly over 0.23 s. The text sits 4.3rem under the name's middle, 3.17rem a
+   line, and the row ends 2.38rem below it. */
+/* (A block, not a flex column: Chromium doesn't animate a flex item's height to auto.) */
+.set-item:has(> .si-head) {
+  display: block;
+}
+
+.si-head {
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+  min-height: 9.6rem;
+}
+
+.si-desc {
+  display: block;
+  height: 0;
+  margin-top: 0;
+  opacity: 0;
+  interpolate-size: allow-keywords;
+  font-size: 2.25rem;
+  line-height: 3.17rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: normal;
+  pointer-events: none;
+  transition:
+    height 0.2s cubic-bezier(0.24, 0.9, 0.4, 1) 0.06s,
+    margin-top 0.2s cubic-bezier(0.24, 0.9, 0.4, 1) 0.06s,
+    opacity 0s;
+}
+
+.si-desc > span {
+  display: block;
+  padding-bottom: 2.38rem;
+}
+
+.set-item.focused > .si-desc {
+  height: auto;
+  margin-top: -2.08rem;
+  opacity: 1;
+  transition:
+    height 0.2s cubic-bezier(0.24, 0.9, 0.4, 1) 0.06s,
+    margin-top 0.2s cubic-bezier(0.24, 0.9, 0.4, 1) 0.06s,
+    opacity 0.23s linear 0.07s;
+}
+
+body.reduce-motion .si-desc {
+  transition: none !important;
+}
+
+.si-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  font-size: 2.9rem;
+  min-width: 0;
+}
+
+.si-label > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.si-label svg {
+  width: 3rem;
+  height: 3rem;
+  color: var(--text-2);
+}
+
+.set-item.danger .si-label {
+  color: #ff9a9a;
+}
+
+.si-value {
+  font-size: 2.4rem;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  max-width: 55%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.si-value.dim {
+  color: var(--text-3);
+}
+
+.si-value.path {
+  direction: rtl;
+  text-align: left;
+  display: block;
+}
+
+/* A radio row's tick (the chosen one of a few rows). */
+.si-radio {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  color: var(--text-1, #fff);
+}
+
+.si-radio svg {
+  width: 100%;
+  height: 100%;
+}
+
+.si-chev {
+  font-size: 2.8rem;
+  color: var(--text-4);
+}
+
+.si-range {
+  width: 34rem;
+  gap: 2rem;
+  max-width: none;
+  overflow: visible; /* the knob and its ring reach past the track's ends */
+}
+
+.si-range .ps-slider {
+  flex: 1;
+}
+
+.si-num {
+  min-width: 6rem;
+  text-align: right;
+}
+
+/* ---- Focus ring integration ----------------------------------------- */
+/* Row separators are painted as a 1px background line so ::before/::after
+   stay free for the focus ring and its area light. */
+.set-root-item {
+  --fx-r: 0.6rem;
+  background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)) no-repeat 9.6rem 100% / calc(100% - 11.6rem) 1px;
+}
+
+.set-root-item:last-child,
+.set-root-item:has(+ .set-root-item.focused) {
+  background-size: 0 0;
+}
+
+/* The focused row has no fill, only the ring (and its line goes), as on the PS5. */
+.set-root-item.focused {
+  background: none;
+}
+
+.set-item {
+  --fx-r: 1rem;
+  background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)) no-repeat 2.6rem 100% / calc(100% - 5.2rem) 1px;
+}
+
+.set-item:has(+ .set-item.focused) {
+  background-size: 0 0;
+}
+
+.set-item.focused {
+  background: none;
+}
+
+.set-nav-item {
+  position: relative;
+  --fx-r: 1rem;
+}
+
+.si-value.ok {
+  color: #7ee2a0;
+}
+
+.si-value.busy {
+  color: var(--text-2);
+}
+
+.set-header .spinner.sm {
+  display: inline-block;
+  vertical-align: -0.3rem;
+  margin-left: 1.4rem;
+  width: 2rem;
+  height: 2rem;
+  border-width: 0.22rem;
+}
+
+/* Storage › Games and Apps: a drive card (PS5 console storage style) */
+.set-item.t-drive {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.6rem;
+  padding: 2.6rem 2.6rem 2.4rem;
+  min-height: 0;
+  margin-bottom: 1.2rem;
+}
+
+.sd-top,
+.sd-bottom {
+  display: flex;
+  align-items: baseline;
+  gap: 3.2rem;
+}
+
+.sd-name {
+  flex: 1;
+  font-size: 3rem;
+}
+
+.sd-size,
+.sd-free {
+  font-size: 2.4rem;
+  color: var(--text-2);
+}
+
+.sd-free {
+  margin-left: auto;
+}
+
+.sd-bar {
+  position: relative;
+  display: flex;
+  height: 0.7rem;
+  border-radius: 0.35rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sd-bar i {
+  height: 100%;
+  transition: width 0.5s var(--ease-out);
+}
+
+.sd-bar .sd-games,
+.sd-dot.sd-games {
+  background: #4ea8ff;
+}
+
+.sd-bar .sd-other,
+.sd-dot.sd-other {
+  background: #dcdcdc;
+}
+
+.sd-key {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 2.3rem;
+  color: var(--text-2);
+}
+
+.sd-key em {
+  font-style: normal;
+  color: var(--text-3);
+}
+
+.sd-dot {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+}
+
+/* Storage › PC Storage: every drive added up, as the PS5's Console Storage. */
+.set-block.st-sum {
+  padding: 0.6rem 0.4rem 3.4rem 0;
+}
+
+.sb-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sb-name {
+  font-size: 3.1rem;
+  font-weight: 300;
+}
+
+.sb-size,
+.sb-free {
+  font-size: 2.6rem;
+  font-weight: 300;
+}
+
+.sb-bar {
+  display: flex;
+  height: 0.6rem;
+  margin: 2.6rem 0 2.2rem;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sb-bar i {
+  height: 100%;
+  transition: width 0.6s var(--ease-out);
+}
+
+.sb-bar .games,
+.si-dot.games { background: #4da3f5; }
+.sb-bar .media,
+.si-dot.media { background: #5b25cf; }
+.sb-bar .other,
+.si-dot.other { background: #dedede; }
+
+.sb-free {
+  text-align: right;
+}
+
+.si-dot {
+  flex: none;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  margin-right: 1.2rem;
+}
+
+/* With the PlayStation font, rows set as on the PS5 (fitted to a PS5 video at
+   1440p, SST Light throughout): the name 2.8rem, the value and the
+   description 2.25rem. */
+html.font-sst .si-label {
+  font-size: 2.8rem;
+}
+
+html.font-sst .si-value {
+  font-size: 2.25rem;
+}
+
+/* The rest of Settings with the PlayStation font. The PS5's Settings app
+   draws its sizes at 15/16 of the UI framework's (measured above: the title
+   XLarge at 4.2rem, rows Normal at 2.8rem, values and descriptions XSmall at
+   2.25rem), so the categories and a page's tabs (Normal) and its section
+   names and notes (XSmall) follow that too. */
+html.font-sst .sri-label,
+html.font-sst .set-nav-item {
+  font-size: 2.8rem;
+}
+
+html.font-sst .set-header,
+html.font-sst .set-note {
+  font-size: 2.25rem;
+}
+
+/* Settings › Library › Emulators ------------------------------------------
+   A card per emulator (rows.js 'card'): the console's badge, the emulator's
+   name over its console, and how many games it has. A card opens the
+   emulator's page (views/emulators.js), zoomed from it as Games and Apps is. */
+.set-item.t-card {
+  min-height: 12.6rem;
+  gap: 2.8rem;
+}
+
+.emu-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  background: linear-gradient(145deg, var(--b1, #3b4252), var(--b2, #151922));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0.6rem 1.8rem rgba(0, 0, 0, 0.35);
+}
+
+/* A soft light from the top left, as on the PS5's console tiles. */
+.emu-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 80% at 18% 0%, rgba(255, 255, 255, 0.26), transparent 58%);
+  pointer-events: none;
+}
+
+.emu-badge b {
+  position: relative;
+  z-index: 1;
+  padding: 0 0.6rem;
+  font-weight: 700;
+}
+
+.emu-logo {
+  position: relative;
+  z-index: 1;
+  width: 76%;
+  height: 76%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 0.4rem 1rem rgba(0, 0, 0, 0.38));
+}
+
+.emu-badge.full-logo .emu-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+
+/* shadPS4's PNG has rounded corners with a thin transparent margin: bleed slightly to fill the PS5 tile. */
+.emu-badge.full-logo.ps4 .emu-logo {
+  transform: scale(1.08);
+}
+
+/* Subtle glossy highlight stays on top of full-bleed icons for a uniform PS5 tile finish. */
+.emu-badge.has-logo::after {
+  z-index: 2;
+  background: radial-gradient(120% 80% at 18% 0%, rgba(255, 255, 255, 0.18), transparent 56%);
+}
+
+.emu-badge.ps1 { --b1: #4f5c6e; --b2: #1f252e; }
+.emu-badge.ps2 { --b1: #1e347a; --b2: #070e29; }
+.emu-badge.ps3 { --b1: #4f34c9; --b2: #241862; }
+.emu-badge.ps4 { --b1: #2275dd; --b2: #0a2c6e; }
+.emu-badge.ps5 { --b1: #3d7fe6; --b2: #122d73; }
+.emu-badge.gc { --b1: #5a44b5; --b2: #1e1447; }
+.emu-badge.wiiu { --b1: #05b8ff; --b2: #0073b8; }
+.emu-badge.nx { --b1: #33202b; --b2: #140c12; }
+.emu-badge.nx2 { --b1: #2c1e2a; --b2: #110b12; }
+
+.ec-badge {
+  flex: none;
+  width: 9.4rem;
+  height: 9.4rem;
+  border-radius: 1.6rem;
+  font-size: 2.2rem;
+}
+
+.ec-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ec-name {
+  font-size: 2.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ec-sub {
+  font-size: 2.1rem;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.si-value.warn {
+  color: #f2c46a;
+}
+
+/* An emulator's page: its badge and status on the left, tabs over its rows. */
+.emu-side {
+  position: absolute;
+  left: 16.8rem;
+  top: 19rem;
+  width: 38rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.8rem;
+}
+
+.emu-badge.big {
+  width: 30rem;
+  height: 30rem;
+  border-radius: 3.2rem;
+  font-size: 5.6rem;
+  margin-bottom: 1.4rem;
+}
+
+.emu-console {
+  font-size: 3.2rem;
+  font-weight: 300;
+}
+
+.emu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.emu-chip {
+  font-size: 2rem;
+  padding: 0.7rem 1.6rem;
+  border-radius: 99rem;
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.emu-chip.ok {
+  color: #7ee2a0;
+  background: rgba(126, 226, 160, 0.12);
+}
+
+.emu-chip.warn {
+  color: #f2c46a;
+  background: rgba(242, 196, 106, 0.13);
+}
+
+.emu-path {
+  width: 100%;
+  font-size: 1.9rem;
+  color: var(--text-4);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.emu-tabs {
+  left: 63.7rem;
+  top: 16.2rem;
+}
+
+.emu-list-wrap {
+  position: absolute;
+  left: 63.7rem;
+  right: 16.5rem;
+  top: 27.4rem;
+  bottom: 9rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 2rem, #000 calc(100% - 6rem), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 2rem, #000 calc(100% - 6rem), transparent 100%);
+}
+
+.emu-list {
+  padding-top: 1.6rem;
+}

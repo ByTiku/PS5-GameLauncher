@@ -1,0 +1,84 @@
+{
+  "name": "ps5-game-launcher",
+  "productName": "PS5 Game Launcher",
+  "version": "2.1.0",
+  "description": "A controller-first game launcher for Windows with a PS5-style interface",
+  "main": "main/main.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Aris",
+  "scripts": {
+    "start": "node scripts/fetch-concentus.js && node scripts/build-native.js && node scripts/fetch-libviiper.js && electron .",
+    "dev": "node scripts/fetch-concentus.js && node scripts/build-native.js && node scripts/fetch-libviiper.js && electron . --dev",
+    "build:native": "node scripts/build-native.js --force",
+    "dist": "node scripts/fetch-concentus.js && node scripts/build-native.js && node scripts/fetch-libviiper.js && node scripts/release-assets.js && electron-builder --win",
+    "dist:dir": "node scripts/fetch-concentus.js && node scripts/build-native.js && node scripts/fetch-libviiper.js && node scripts/release-assets.js && electron-builder --win dir",
+    "rust": "node scripts/fetch-concentus.js && node scripts/build-native.js && node scripts/fetch-libviiper.js && cargo run --manifest-path src-tauri/Cargo.toml",
+    "dist:rust": "node scripts/build-rust.js",
+    "sim:update": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/simulate.ps1 -Mode update",
+    "sim:first": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/simulate.ps1 -Mode first-start"
+  },
+  "build": {
+    "appId": "com.ps5gamelauncher.app",
+    "productName": "PS5 Game Launcher",
+    "copyright": "Copyright Â© 2026 Aris",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main/**",
+      "!main/native/*.cs",
+      "!main/native/*.cmd",
+      "renderer/**",
+      "!renderer/fonts/sst/**",
+      "!renderer/js/ps5icons.js",
+      "!renderer/sounds/ps5/**",
+      "!renderer/media/ps5/**",
+      "!renderer/media/ps5light/**",
+      "!renderer/media/ps5theme/**",
+      "!renderer/media/ps5focus/**",
+      "!renderer/media/ps5boot/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "main/native/**"
+    ],
+    "extraFiles": [
+      {
+        "from": "dist/ps5assets",
+        "to": "ps5assets"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "renderer/assets/icon.png",
+      "artifactName": "PS5-Game-Launcher-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PS5 Game Launcher",
+      "artifactName": "PS5-Game-Launcher-Setup-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3"
+  }
+}
