@@ -36,6 +36,7 @@ const PROFILE_DIR: &str = "PS5_Game_Launcher";
 const SCENE: &str = "Game";
 const CAPTURE: &str = "Game Capture";
 const CAPTURE_AUDIO: &str = "Game Capture (Audio)";
+const DISPLAY_AUDIO: &str = "Display Audio";
 
 fn capture_method(app: &AppHandle) -> &'static str {
     match setting(app, "captureMethod").as_str() {
@@ -95,6 +96,52 @@ async fn start_replay_reliable(app: &AppHandle) -> Result<bool, String> {
     Ok(false)
 }
 
+async fn ensure_display_monitor(app: &AppHandle) {
+    let cur = req(app, "GetInputSettings", json!({ "inputName": CAPTURE })).await.ok();
+    let cur_id = cur
+        .as_ref()
+        .and_then(|v| v["inputSettings"]["monitor_id"].as_str())
+        .unwrap_or("");
+    if !cur_id.is_empty() && cur_id != "DUMMY" {
+        return;
+    }
+    let Ok(props) = req(
+        app,
+        "GetInputPropertiesListPropertyItems",
+        json!({ "inputName": CAPTURE, "propertyName": "monitor_id" }),
+    )
+    .await
+    else {
+        return;
+    };
+    let first_id = props["propertyItems"].as_array().and_then(|arr| {
+        arr.iter()
+            .filter(|it| it["itemEnabled"] != false)
+            .filter_map(|it| it["itemValue"].as_str())
+            .find(|val| !val.is_empty() && *val != "DUMMY")
+            .or_else(|| {
+                arr.iter()
+                    .filter_map(|it| it["itemValue"].as_str())
+                    .find(|val| !val.is_empty() && *val != "DUMMY")
+            })
+            .map(str::to_string)
+    });
+    if let Some(monitor_id) = first_id {
+        let _ = req(
+            app,
+            "SetInputSettings",
+            json!({
+                "inputName": CAPTURE,
+                "inputSettings": { "method": 2, "cursor": true, "monitor_id": monitor_id },
+                "overlay": true
+            }),
+        )
+        .await;
+        sleep(150).await;
+        let _ = fit_capture(app).await;
+    }
+}
+
 async fn ensure_capture_input(app: &AppHandle, method: &str, game_only: bool) -> Result<(), String> {
     let want_kind = desired_input_kind(method);
     let inputs = req(app, "GetInputList", json!({})).await?;
@@ -114,6 +161,9 @@ async fn ensure_capture_input(app: &AppHandle, method: &str, game_only: bool) ->
         req(app, "CreateInput", json!({ "sceneName": SCENE, "inputName": CAPTURE, "inputKind": want_kind, "inputSettings": settings })).await?;
         let _ = fit_capture(app).await;
     }
+    if method == "display" {
+        ensure_display_monitor(app).await;
+    }
 
     // Separate process-loopback audio input when using WGC window_capture + game-only audio.
     let has_audio = list.iter().any(|i| i["inputName"] == CAPTURE_AUDIO);
@@ -122,6 +172,32 @@ async fn ensure_capture_input(app: &AppHandle, method: &str, game_only: bool) ->
         let _ = req(app, "CreateInput", json!({ "sceneName": SCENE, "inputName": CAPTURE_AUDIO, "inputKind": "wasapi_process_output_capture", "inputSettings": { "priority": 2 } })).await;
     } else if !need_audio && has_audio {
         let _ = req(app, "RemoveInput", json!({ "inputName": CAPTURE_AUDIO })).await;
+    }
+
+    // Ensure desktop output audio exists in Display Capture (or when game-only audio is off)
+    // if OBS's global Desktop Audio is disabled in the launcher's profile.
+    let special = req(app, "GetSpecialInputs", json!({})).await.unwrap_or(json!({}));
+    let has_global_desktop = truthy(&special["desktop1"]);
+    let has_display_audio = list.iter().any(|i| i["inputName"] == DISPLAY_AUDIO);
+    let has_other_desktop_audio = has_global_desktop
+        || list.iter().any(|i| i["inputKind"] == "wasapi_output_capture" && i["inputName"] != DISPLAY_AUDIO);
+    let need_display_audio = (method == "display" || !game_only) && !has_other_desktop_audio;
+    if need_display_audio && !has_display_audio {
+        let _ = req(
+            app,
+            "CreateInput",
+            json!({
+                "sceneName": SCENE,
+                "inputName": DISPLAY_AUDIO,
+                "inputKind": "wasapi_output_capture",
+                "inputSettings": { "device_id": "default" }
+            }),
+        )
+        .await;
+    } else if need_display_audio && has_display_audio {
+        let _ = req(app, "SetInputMute", json!({ "inputName": DISPLAY_AUDIO, "inputMuted": false })).await;
+    } else if !need_display_audio && has_display_audio {
+        let _ = req(app, "RemoveInput", json!({ "inputName": DISPLAY_AUDIO })).await;
     }
     Ok(())
 }
@@ -1565,6 +1641,9 @@ pub async fn screenshot(app: &AppHandle) -> Result<Value, String> {
         n += 1;
     }
     let _ = tokio::fs::create_dir_all(&d).await;
+    if capture_method(app) == "display" {
+        sleep(150).await;
+    }
     if let Err(e) = req(app, "SaveSourceScreenshot", json!({ "sourceName": CAPTURE, "imageFormat": ext, "imageFilePath": d.join(&name).to_string_lossy(), "imageCompressionQuality": 95 })).await {
         // Game Capture has no picture (not hooked yet, or the game blocks capture).
         return Err(if e.to_lowercase().contains("render") { "The game isn’t being captured. Some games block capture tools.".into() } else { e });
