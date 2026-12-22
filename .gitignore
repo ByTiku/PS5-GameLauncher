@@ -60,3 +60,6 @@ PS5-Game-Launcher-*.mp4
 
 # The SteamGridDB proxy (Cloudflare Worker, see src-tauri/src/sgdb.rs) - kept out of the repo
 cloudflare/sgdb-proxy/
+  node_modules/
+  dist/
+  src-tauri/target/
